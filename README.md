@@ -9,6 +9,7 @@
 [![Fastify](https://img.shields.io/badge/Fastify-5-000000?style=flat-square&logo=fastify&logoColor=white)](https://fastify.dev/)
 [![Monaco Editor](https://img.shields.io/badge/Monaco-Editor-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://microsoft.github.io/monaco-editor/)
 [![React Flow](https://img.shields.io/badge/React_Flow-12-FF0072?style=flat-square)](https://reactflow.dev/)
+[![Co-Designed with Gemini Agents](https://img.shields.io/badge/Co--Designed_with-Gemini_Agents-4285F4?style=flat-square&logo=googlegemini&logoColor=white)](https://deepmind.google/technologies/gemini/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](LICENSE)
 
 *A local-first developer workbench for auditing and reviewing large-scale codebase migrations across different programming languages and architectures (e.g., PHP MVC → Go Clean Architecture, Java → TypeScript, .NET → Rust).*
@@ -213,6 +214,12 @@ npm run build
 | `GET /api/projects/:id/git/:side/diff` | Retrieve working-tree or commit patch diff |
 | `POST /api/projects/:id/git/:side/checkout` | Switch source code Git branch on Side `A` or `B` |
 | `GET /api/fs/browse` · `POST /api/fs/pick-folder` | Browse local directories or open native OS folder picker |
+
+---
+
+## Credits & Acknowledgments
+
+- **Architecture, UI/UX Design & Engineering Support:** Co-designed and built with **Gemini (Agents)** — including the full-stack TypeScript architecture, **Obsidian Graphite** design system (`DESIGN.md`), granular cross-language symbol highlighting, interactive migration flow visualization, and AI review workflows.
 
 ---
 
