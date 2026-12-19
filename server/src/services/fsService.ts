@@ -150,8 +150,8 @@ export async function browseLocalDirectories(
   targetPath?: string
 ): Promise<DirectoryBrowseResult> {
   const quickPaths: Array<{ label: string; path: string }> = [
-    { label: 'Workspace hiện tại', path: process.cwd() },
-    { label: 'Thư mục Home', path: os.homedir() },
+    { label: 'Current Workspace', path: process.cwd() },
+    { label: 'Home Directory', path: os.homedir() },
   ];
 
   // List available drives on Windows as quick shortcuts
@@ -159,7 +159,7 @@ export async function browseLocalDirectories(
     for (const letter of ['C', 'D', 'E', 'F', 'G']) {
       const driveRoot = `${letter}:\\`;
       if (fsSync.existsSync(driveRoot)) {
-        quickPaths.push({ label: `Ổ đĩa ${letter}:`, path: driveRoot });
+        quickPaths.push({ label: `Drive ${letter}:`, path: driveRoot });
       }
     }
   } else {
@@ -199,7 +199,7 @@ export async function browseLocalDirectories(
 }
 
 export async function pickNativeFolderDialog(
-  title = 'Chọn thư mục mã nguồn'
+  title = 'Select Source Directory'
 ): Promise<{ path: string | null; cancelled: boolean }> {
   if (process.platform !== 'win32') {
     return { path: null, cancelled: true };

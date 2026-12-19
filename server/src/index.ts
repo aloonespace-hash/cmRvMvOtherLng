@@ -145,8 +145,8 @@ app.post('/api/projects', async (req, reply) => {
         id: `trc-${crypto.randomUUID().slice(0, 8)}`,
         type: 'milestone',
         side: 'B',
-        title: `Khởi tạo workspace theo dõi kiến trúc mới (${project.sideBLabel})`,
-        detail: `Kết nối A (${project.sideAPath}) → B (${project.sideBPath}) để bắt đầu ghi dấu truy vết chuyển đổi.`,
+        title: `Initialized workspace tracking new architecture (${project.sideBLabel})`,
+        detail: `Connected A (${project.sideAPath}) → B (${project.sideBPath}) to track migration history.`,
         author: 'System',
         actorRole: 'system',
         color: 'blue',
@@ -233,7 +233,7 @@ app.post('/api/projects/:id/mappings', async (req, reply) => {
     color: body.color ?? 'blue',
     notificationMessage:
       body.notificationMessage?.trim() ||
-      `${body.sourcesA.map((s) => s.path).join(', ')} liên kết tới ${body.targetsB.map((t) => t.path).join(', ')} bên B.`,
+      `${body.sourcesA.map((s) => s.path).join(', ')} maps to ${body.targetsB.map((t) => t.path).join(', ')} in B.`,
     sourcesA: body.sourcesA,
     targetsB: body.targetsB,
     flowSteps: (body.flowSteps ?? []).map((step, idx) => ({
@@ -250,7 +250,7 @@ app.post('/api/projects/:id/mappings', async (req, reply) => {
   await appendTrace(found.ws, {
     type: 'mapping_created',
     side: 'BOTH',
-    title: `Tạo ánh xạ kiến trúc: ${mapping.title}`,
+    title: `Created mapping: ${mapping.title}`,
     detail: mapping.notificationMessage || mapping.summary,
     author: 'Reviewer',
     actorRole: 'human',
@@ -285,8 +285,8 @@ app.put('/api/projects/:id/mappings/:mappingId', async (req, reply) => {
   await appendTrace(found.ws, {
     type: 'mapping_updated',
     side: 'BOTH',
-    title: `Cập nhật ánh xạ: ${updated.title}`,
-    detail: `Trạng thái: ${updated.status} · Đích B: ${updated.targetsB.map((t) => t.path).join(', ')}`,
+    title: `Updated mapping: ${updated.title}`,
+    detail: `Status: ${updated.status} · Targets B: ${updated.targetsB.map((t) => t.path).join(', ')}`,
     author: 'Reviewer',
     actorRole: 'human',
     color: updated.color,
@@ -309,8 +309,8 @@ app.delete('/api/projects/:id/mappings/:mappingId', async (req, reply) => {
     await appendTrace(found.ws, {
       type: 'mapping_deleted',
       side: 'BOTH',
-      title: `Gỡ ánh xạ: ${removed.title}`,
-      detail: `Đã xóa liên kết ${removed.sourcesA[0]?.path ?? ''} → ${removed.targetsB[0]?.path ?? ''}`,
+      title: `Removed mapping: ${removed.title}`,
+      detail: `Removed link ${removed.sourcesA[0]?.path ?? ''} → ${removed.targetsB[0]?.path ?? ''}`,
       author: 'Reviewer',
       actorRole: 'human',
       color: removed.color,
@@ -354,7 +354,7 @@ app.post('/api/projects/:id/comments', async (req, reply) => {
   await appendTrace(found.ws, {
     type: 'comment_added',
     side: comment.side,
-    title: `Ghi chú bên ${comment.side} tại ${comment.targetPath}`,
+    title: `Comment added on Side ${comment.side} at ${comment.targetPath}`,
     detail: comment.body,
     author: comment.author,
     actorRole: comment.role,
@@ -384,7 +384,7 @@ app.patch('/api/projects/:id/comments/:commentId', async (req, reply) => {
     await appendTrace(found.ws, {
       type: 'comment_resolved',
       side: comment.side,
-      title: `Đánh dấu xử lý xong nhận xét tại ${comment.targetPath}`,
+      title: `Resolved review comment at ${comment.targetPath}`,
       detail: comment.body,
       author: 'Reviewer',
       actorRole: 'human',
@@ -489,8 +489,8 @@ app.post('/api/projects/:id/git/:side/checkout', async (req, reply) => {
     await appendTrace(found.ws, {
       type: 'branch_switched',
       side,
-      title: `Chuyển nhánh Git Bên ${side} sang "${result.currentBranch}"`,
-      detail: `Đã chuyển source code kiến trúc ${side === 'B' ? 'Mới (B)' : 'Cũ (A)'} sang nhánh ${result.currentBranch}.`,
+      title: `Switched Side ${side} Git branch to "${result.currentBranch}"`,
+      detail: `Checked out branch ${result.currentBranch} for ${side === 'B' ? 'New Architecture (B)' : 'Legacy Architecture (A)'}.`,
       author: 'Git Tool',
       actorRole: 'system',
       color: side === 'B' ? 'emerald' : 'amber',
@@ -636,9 +636,9 @@ app.post('/api/projects/:id/agent-review', async (req, reply) => {
     await appendTrace(found.ws, {
       type: 'agent_reviewed',
       side: 'BOTH',
-      title: `AI Agent đánh giá (${report.equivalenceScore}/100): ${fileBPath ?? mapping?.title ?? 'Kiến trúc B'}`,
+      title: `AI Agent review (${report.equivalenceScore}/100): ${fileBPath ?? mapping?.title ?? 'Architecture B'}`,
       detail: report.comparisonDescription
-        ? `[Tiêu chí: ${report.comparisonDescription}] ${report.executiveSummary}`
+        ? `[Criteria: ${report.comparisonDescription}] ${report.executiveSummary}`
         : report.executiveSummary,
       author: `AI Agent (${report.model})`,
       actorRole: 'agent',

@@ -26,7 +26,7 @@ function createDefaultDemoStore(): StoreSchema {
       id: 'demo-php-to-go',
       name: 'Shop Legacy (PHP) → Clean Service (Go)',
       description:
-        'Dự án mẫu so sánh chuyển đổi từ PHP 7.4 MVC Monolith (A) sang Go 1.23 Clean Architecture (B) với Git thực tế.',
+        'Demo project comparing a migration from PHP 7.4 MVC Monolith (A) to Go 1.23 Clean Architecture (B) backed by real local Git repositories.',
       sideALabel: 'A — Legacy PHP MVC',
       sideALanguage: 'PHP',
       sideAPath: demoAPath,
@@ -39,26 +39,26 @@ function createDefaultDemoStore(): StoreSchema {
     mappings: [
       {
         id: 'map-folder-controllers',
-        title: 'Tách thư mục controllers/ → handler/ + service/ + middleware/',
+        title: 'Split controllers/ → handler/ + service/ + middleware/',
         summary:
-          'Thư mục controllers/ nguyên khối ở PHP được phân rã theo Clean Architecture sang 3 lớp độc lập bên Go.',
+          'Monolithic PHP controllers/ folder decomposed into three Clean Architecture layers in Go.',
         level: 'folder',
         status: 'mapped',
         color: 'violet',
         notificationMessage:
-          'Thư mục cũ `controllers/` (PHP) đã được tái cấu trúc sang 3 thư mục mới bên B: `internal/handler`, `internal/service` và `internal/middleware`.',
+          'Legacy folder `controllers/` (PHP) was restructured into 3 directories in B: `internal/handler`, `internal/service`, and `internal/middleware`.',
         sourcesA: [{ path: 'controllers', kind: 'folder', note: 'Fat MVC Controllers' }],
         targetsB: [
           { path: 'internal/handler', kind: 'folder', note: 'HTTP Transport Layer' },
-          { path: 'internal/service', kind: 'folder', note: 'Domain Use-cases' },
+          { path: 'internal/service', kind: 'folder', note: 'Domain Use-Cases' },
           { path: 'internal/middleware', kind: 'folder', note: 'Cross-cutting Auth/RBAC' },
         ],
         flowSteps: [
           {
             id: 'fs-1',
             order: 1,
-            title: 'Tách HTTP Parsing & Status Code',
-            description: 'Đưa decode JSON, kiểm tra header và trả HTTP status sang internal/handler.',
+            title: 'Extract HTTP Parsing & Status Codes',
+            description: 'Move JSON decoding, header validation, and HTTP status mapping into internal/handler.',
             transformationType: 'extract_layer',
             fromLabel: 'controllers/*.php',
             toLabel: 'internal/handler/*.go',
@@ -66,8 +66,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-2',
             order: 2,
-            title: 'Tách nghiệp vụ thuần vào Service',
-            description: 'Tách tính toán đơn hàng, kiểm tra trạng thái hủy đơn thành OrderService không phụ thuộc HTTP.',
+            title: 'Isolate Pure Business Logic in Service',
+            description: 'Extract order total calculation and cancellation rules into transport-agnostic OrderService.',
             transformationType: 'split',
             fromLabel: 'OrderController::createOrder',
             toLabel: 'service.OrderService',
@@ -75,8 +75,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-3',
             order: 3,
-            title: 'Đưa kiểm tra quyền thành Middleware',
-            description: 'Chuyển $_SESSION & requireAdmin() sang chain middleware dùng context.Context.',
+            title: 'Convert Auth Checks to HTTP Middleware',
+            description: 'Replace $_SESSION lookups and requireAdmin() with composable context.Context middleware.',
             transformationType: 'pattern_shift',
             fromLabel: 'AuthController::requireAdmin',
             toLabel: 'middleware.RequireAuth / RequireAdmin',
@@ -87,14 +87,14 @@ function createDefaultDemoStore(): StoreSchema {
       },
       {
         id: 'map-order-create',
-        title: 'Luồng tạo đơn hàng (OrderController::createOrder → Handler + Service + DTO)',
+        title: 'Order Creation Flow (OrderController::createOrder → Handler + Service + DTO)',
         summary:
-          'Tách 1 hàm 45 dòng trong PHP thành hợp đồng DTO rõ ràng, HTTP Handler và OrderService hỗ trợ context.',
+          'Splits a 45-line monolithic PHP controller method into explicit Go DTOs, HTTP Handler, and context-aware OrderService.',
         level: 'code',
         status: 'mapped',
         color: 'emerald',
         notificationMessage:
-          'Hàm `OrderController::createOrder` (A: dòng 10-53) được chia sang 3 điểm bên B: `order_handler.go` (HTTP), `order_service.go` (nghiệp vụ) và `order_dto.go` (schema).',
+          'Method `OrderController::createOrder` (A: L10-53) splits across 3 targets in B: `order_handler.go` (HTTP), `order_service.go` (domain), and `order_dto.go` (contract).',
         sourcesA: [
           {
             path: 'controllers/OrderController.php',
@@ -102,7 +102,7 @@ function createDefaultDemoStore(): StoreSchema {
             startLine: 10,
             endLine: 53,
             symbolName: 'OrderController::createOrder',
-            note: 'Validate + tính tiền + lưu DB trong 1 method',
+            note: 'Validates, calculates totals, and writes DB in one method',
           },
         ],
         targetsB: [
@@ -112,7 +112,7 @@ function createDefaultDemoStore(): StoreSchema {
             startLine: 23,
             endLine: 52,
             symbolName: 'OrderHandler.CreateOrder',
-            note: 'Đọc userID từ context + decode DTO',
+            note: 'Reads userID from context + decodes DTO',
           },
           {
             path: 'internal/service/order_service.go',
@@ -120,7 +120,7 @@ function createDefaultDemoStore(): StoreSchema {
             startLine: 27,
             endLine: 67,
             symbolName: 'OrderService.CreateOrder',
-            note: 'Validate items + tính cents + gọi repository',
+            note: 'Validates items + computes cents + persists via repo',
           },
           {
             path: 'internal/dto/order_dto.go',
@@ -128,15 +128,15 @@ function createDefaultDemoStore(): StoreSchema {
             startLine: 9,
             endLine: 18,
             symbolName: 'CreateOrderRequest / Response',
-            note: 'Định nghĩa contract JSON tường minh',
+            note: 'Explicit JSON request/response contract',
           },
         ],
         flowSteps: [
           {
             id: 'fs-oc-1',
             order: 1,
-            title: 'Định nghĩa DTO thay cho array động',
-            description: 'Thay mảng PHP $request["items"] không định kiểu bằng struct CreateOrderRequest.',
+            title: 'Replace Untyped Array with Explicit DTO',
+            description: 'Convert untyped PHP $request["items"] arrays into strongly typed CreateOrderRequest structs.',
             transformationType: 'extract_layer',
             fromLabel: 'array $request (PHP)',
             toLabel: 'dto.CreateOrderRequest (Go)',
@@ -144,8 +144,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-oc-2',
             order: 2,
-            title: 'Tách tầng HTTP Handler',
-            description: 'Handler đọc UserID từ JWT context, map domain errors sang 422/500 và trả 201 Created.',
+            title: 'Extract HTTP Transport Handler',
+            description: 'Handler reads UserID from JWT context, maps domain errors to 422/500, and returns 201 Created.',
             transformationType: 'split',
             fromLabel: 'OrderController.php:10-20',
             toLabel: 'order_handler.go:23-52',
@@ -153,8 +153,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-oc-3',
             order: 3,
-            title: 'Đưa logic tính tổng & tạo đơn vào Service',
-            description: 'Chuyển vòng lặp tính subtotal sang int64 cents và ghi structured log bằng slog.',
+            title: 'Move Pricing & Persistence into Service',
+            description: 'Switch subtotal loop to integer int64 cents and emit structured logs via slog.',
             transformationType: 'rewrite',
             fromLabel: 'OrderController.php:22-48',
             toLabel: 'order_service.go:27-67',
@@ -166,7 +166,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'method',
             label: 'createOrder() → OrderHandler.CreateOrder & OrderService.CreateOrder',
             color: 'violet',
-            note: 'Phương thức nguyên khối PHP được tách thành HTTP Handler + Domain Service bên Go.',
+            note: 'Monolithic PHP method split into HTTP Handler + Domain Service in Go.',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 10,
@@ -177,13 +177,13 @@ function createDefaultDemoStore(): StoreSchema {
                 path: 'internal/handler/order_handler.go',
                 line: 23,
                 identifier: 'CreateOrder',
-                note: 'Tầng HTTP Transport',
+                note: 'HTTP Transport layer',
               },
               {
                 path: 'internal/service/order_service.go',
                 line: 28,
                 identifier: 'CreateOrder',
-                note: 'Tầng nghiệp vụ chính',
+                note: 'Core domain logic layer',
               },
             ],
           },
@@ -192,7 +192,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'variable',
             label: '$userId → userID (JWT Context)',
             color: 'blue',
-            note: 'Thay $_SESSION["user_id"] bằng context.Value(middleware.UserIDKey).',
+            note: 'Replaces $_SESSION["user_id"] with context.Value(middleware.UserIDKey).',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 11,
@@ -216,7 +216,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'object',
             label: '$request → dto.CreateOrderRequest',
             color: 'cyan',
-            note: 'Chuyển mảng động PHP $request sang struct hợp đồng JSON tường minh.',
+            note: 'Replaces dynamic PHP $request array with strongly typed JSON DTO struct.',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 10,
@@ -246,7 +246,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'object',
             label: '$items / $item → dto.OrderItemInput',
             color: 'cyan',
-            note: 'Cấu trúc từng dòng sản phẩm (sku, quantity, unit_price → UnitPriceCents).',
+            note: 'Line-item structure (sku, quantity, unit_price → UnitPriceCents).',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 17,
@@ -271,7 +271,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'variable',
             label: '$subtotal (float) → subtotalCents (int64)',
             color: 'emerald',
-            note: 'Đổi từ số thực float sang đơn vị cents int64 chống sai số làm tròn.',
+            note: 'Migrated from floating-point dollars to deterministic integer cents.',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 23,
@@ -290,7 +290,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'variable',
             label: '$couponCode → req.CouponCode',
             color: 'amber',
-            note: 'Mã khuyến mãi truyền vào hàm tính chiết khấu.',
+            note: 'Promotional coupon code passed into the discount calculator.',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 34,
@@ -314,7 +314,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'variable',
             label: '$discount → discountCents',
             color: 'rose',
-            note: 'Kết quả chiết khấu từ PriceHelper → money.CalculateDiscountCents.',
+            note: 'Discount amount computed via PriceHelper → money.CalculateDiscountCents.',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 35,
@@ -333,7 +333,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'variable',
             label: '$tax → taxCents',
             color: 'orange',
-            note: 'Thuế VAT 10% sau chiết khấu.',
+            note: '10% VAT calculated on post-discount subtotal.',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 36,
@@ -352,7 +352,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'variable',
             label: '$grandTotal → grandTotalCents / TotalCents',
             color: 'emerald',
-            note: 'Tổng thanh toán cuối cùng lưu DB và trả về DTO response.',
+            note: 'Final payable total persisted to SQL and returned in DTO response.',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 37,
@@ -376,7 +376,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'object',
             label: 'Order::insert([...]) → repository.CreateOrderParams',
             color: 'amber',
-            note: 'Payload lưu DB dạng mảng kết hợp PHP chuyển sang struct CreateOrderParams.',
+            note: 'Associative PHP array payload replaced by strongly typed CreateOrderParams struct.',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 39,
@@ -397,7 +397,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'object',
             label: 'Response array → dto.CreateOrderResponse',
             color: 'cyan',
-            note: 'Kết quả trả về gồm order_id, total/total_cents và status.',
+            note: 'Serialized response containing order_id, total/total_cents, and status.',
             sourceA: {
               path: 'controllers/OrderController.php',
               line: 48,
@@ -430,14 +430,14 @@ function createDefaultDemoStore(): StoreSchema {
       },
       {
         id: 'map-auth-jwt',
-        title: 'Xác thực & Phân quyền (AuthController → AuthHandler + JWT Middleware)',
+        title: 'Authentication & RBAC (AuthController → AuthHandler + JWT Middleware)',
         summary:
-          'Chuyển từ PHP Session + base64 token sang kiến trúc Stateless JWT Middleware bên Go.',
+          'Migrates legacy PHP Session + base64 tokens to stateless Bearer JWT Middleware in Go.',
         level: 'code',
         status: 'review_needed',
         color: 'blue',
         notificationMessage:
-          'Cơ chế đăng nhập & phân quyền tại `AuthController.php` (A) được tách thành `auth_handler.go` (login) và `jwt_middleware.go` (RBAC) bên B. Cần review lỗ hổng verifySignedJWT!',
+          'Login & RBAC in `AuthController.php` (A) split into `auth_handler.go` (login) and `jwt_middleware.go` (RBAC) in B. Review required on `verifySignedJWT` stub!',
         sourcesA: [
           {
             path: 'controllers/AuthController.php',
@@ -467,8 +467,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-auth-1',
             order: 1,
-            title: 'Chuyển endpoint Login sang AuthHandler',
-            description: 'Chuẩn hóa payload JSON và bỏ phụ thuộc global $_SESSION.',
+            title: 'Move Login Endpoint to AuthHandler',
+            description: 'Standardize JSON request decoding and remove global $_SESSION state.',
             transformationType: 'rewrite',
             fromLabel: 'AuthController::login',
             toLabel: 'AuthHandler.Login',
@@ -476,8 +476,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-auth-2',
             order: 2,
-            title: 'Tách kiểm tra quyền sang HTTP Middleware',
-            description: 'Thay lời gọi die() trong requireAdmin bằng middleware trả 403 chuẩn REST.',
+            title: 'Extract RBAC Guard to HTTP Middleware',
+            description: 'Replace die() inside requireAdmin with RESTful 403 middleware.',
             transformationType: 'pattern_shift',
             fromLabel: 'AuthController::requireAdmin',
             toLabel: 'middleware.RequireAuth + RequireAdmin',
@@ -489,7 +489,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'object',
             label: 'class AuthController → struct AuthHandler',
             color: 'cyan',
-            note: 'Tách controller PHP sang struct AuthHandler nhận tokenSecret qua dependency injection.',
+            note: 'PHP controller refactored into AuthHandler struct with injected tokenSecret.',
             sourceA: {
               path: 'controllers/AuthController.php',
               line: 4,
@@ -509,7 +509,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'method',
             label: 'login() → AuthHandler.Login()',
             color: 'violet',
-            note: 'Endpoint đăng nhập chuyển từ trả mảng PHP sang http.HandlerFunc trả JSON.',
+            note: 'Login action rewritten as a standard Go http.HandlerFunc returning JSON.',
             sourceA: {
               path: 'controllers/AuthController.php',
               line: 5,
@@ -528,7 +528,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'object',
             label: '$request (email/password) → struct LoginRequest',
             color: 'cyan',
-            note: 'Định kiểu rõ ràng payload đăng nhập thay vì đọc $request["email"].',
+            note: 'Explicit JSON request struct replacing untyped $request["email"].',
             sourceA: {
               path: 'controllers/AuthController.php',
               line: 5,
@@ -566,7 +566,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'variable',
             label: '$token (base64) → token (Bearer JWT)',
             color: 'amber',
-            note: 'Chuyển từ base64_encode không chữ ký sang Bearer JWT kiểm chứng trong RequireAuth.',
+            note: 'Upgrades unsigned base64_encode token to Bearer JWT verified in RequireAuth.',
             sourceA: {
               path: 'controllers/AuthController.php',
               line: 23,
@@ -577,7 +577,7 @@ function createDefaultDemoStore(): StoreSchema {
                 path: 'internal/middleware/jwt_middleware.go',
                 line: 24,
                 identifier: 'token',
-                note: 'Tách chuỗi sau tiền tố Bearer',
+                note: 'Strips Bearer prefix from Authorization header',
               },
               {
                 path: 'internal/handler/auth_handler.go',
@@ -591,7 +591,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'method',
             label: 'Session Auth → middleware.RequireAuth() & verifySignedJWT()',
             color: 'violet',
-            note: 'Thay kiểm tra $_SESSION bằng middleware xác thực Bearer JWT gắn vào context.Context.',
+            note: 'Replaces $_SESSION checks with stateless JWT verification injected into context.Context.',
             sourceA: {
               path: 'controllers/AuthController.php',
               line: 21,
@@ -603,13 +603,13 @@ function createDefaultDemoStore(): StoreSchema {
                 path: 'internal/middleware/jwt_middleware.go',
                 line: 17,
                 identifier: 'RequireAuth',
-                note: 'Middleware xác thực Bearer JWT',
+                note: 'Bearer JWT authentication middleware',
               },
               {
                 path: 'internal/middleware/jwt_middleware.go',
                 line: 48,
                 identifier: 'verifySignedJWT',
-                note: 'CẢNH BÁO: đang hardcode return 42, "admin", true!',
+                note: 'WARNING: currently hardcoded to return 42, "admin", true!',
               },
             ],
           },
@@ -618,7 +618,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'variable',
             label: "$_SESSION['user_id'] → UserIDKey / userID",
             color: 'blue',
-            note: 'Lưu danh tính người dùng vào request context thay vì PHP global session.',
+            note: 'Stores authenticated user ID in request context instead of PHP session.',
             sourceA: {
               path: 'controllers/AuthController.php',
               line: 21,
@@ -642,7 +642,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'variable',
             label: "$_SESSION['role'] → RoleKey / role",
             color: 'emerald',
-            note: 'Đưa quyền role vào context để RequireAdmin kiểm tra ở bước sau.',
+            note: 'Propagates role claim via context for downstream RequireAdmin checks.',
             sourceA: {
               path: 'controllers/AuthController.php',
               line: 22,
@@ -666,7 +666,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'method',
             label: 'requireAdmin() → middleware.RequireAdmin()',
             color: 'rose',
-            note: 'Thay lời gọi die(json_encode(...)) bằng middleware trả HTTP 403 chuẩn REST.',
+            note: 'Replaces die(json_encode(...)) with proper HTTP 403 middleware.',
             sourceA: {
               path: 'controllers/AuthController.php',
               line: 35,
@@ -688,14 +688,14 @@ function createDefaultDemoStore(): StoreSchema {
       },
       {
         id: 'map-order-persistence',
-        title: 'Lưu trữ đơn hàng & Transaction (models/Order.php → internal/repository/order_repo.go)',
+        title: 'Order Persistence & Transactions (models/Order.php → order_repo.go)',
         summary:
-          'Chuyển ActiveRecord static PDO sang Repository Pattern có interface và context cancellation.',
+          'Migrates static ActiveRecord PDO calls to an interface-backed SQL Repository with context cancellation.',
         level: 'file',
         status: 'mapped',
         color: 'amber',
         notificationMessage:
-          'File `models/Order.php` (A) ánh xạ trực tiếp 1-1 sang `internal/repository/order_repo.go` (B) theo mẫu Repository Interface.',
+          'File `models/Order.php` (A) maps 1:1 to `internal/repository/order_repo.go` (B) using the Repository Interface pattern.',
         sourcesA: [
           {
             path: 'models/Order.php',
@@ -718,8 +718,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-db-1',
             order: 1,
-            title: 'Định nghĩa OrderRepository Interface',
-            description: 'Đảo ngược sự phụ thuộc để Service không biết chi tiết SQL/DB driver.',
+            title: 'Introduce OrderRepository Interface',
+            description: 'Invert dependency so OrderService stays decoupled from SQL drivers.',
             transformationType: 'extract_layer',
             fromLabel: 'static Order::*',
             toLabel: 'type OrderRepository interface',
@@ -727,8 +727,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-db-2',
             order: 2,
-            title: 'Chuyển PDO Transaction sang database/sql BeginTx',
-            description: 'Sử dụng defer tx.Rollback() và PostgreSQL RETURNING id.',
+            title: 'Port PDO Transaction to database/sql BeginTx',
+            description: 'Use defer tx.Rollback() and PostgreSQL RETURNING id for safe inserts.',
             transformationType: 'rewrite',
             fromLabel: '$db->beginTransaction()',
             toLabel: 'r.db.BeginTx(ctx, nil)',
@@ -763,7 +763,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'method',
             label: 'Order::insert() → CreateWithItems()',
             color: 'violet',
-            note: 'Chuyển PDO beginTransaction/commit sang BeginTx + defer tx.Rollback().',
+            note: 'Ports PDO beginTransaction/commit to BeginTx + defer tx.Rollback().',
             sourceA: {
               path: 'models/Order.php',
               line: 5,
@@ -837,14 +837,14 @@ function createDefaultDemoStore(): StoreSchema {
       },
       {
         id: 'map-pricing-engine',
-        title: 'Tính chiết khấu & VAT (PriceHelper.php → pkg/money/calculator.go)',
+        title: 'Discount & VAT Engine (PriceHelper.php → pkg/money/calculator.go)',
         summary:
-          'Chuyển toán học tiền tệ từ float sang integer cents. CẢNH BÁO: đang thiếu mã khuyến mãi FLASH50!',
+          'Migrates currency math from float to integer cents. WARNING: FLASH50 coupon branch is missing in Go!',
         level: 'code',
         status: 'partial',
         color: 'rose',
         notificationMessage:
-          'CẢNH BÁO LỆCH LOGIC: `utils/PriceHelper.php` (A) ánh xạ sang `pkg/money/calculator.go` (B), nhưng bản Go chưa migrate nhánh mã giảm giá `FLASH50`!',
+          'LOGIC PARITY GAP: `utils/PriceHelper.php` (A) maps to `pkg/money/calculator.go` (B), but the Go version is missing the `FLASH50` coupon rule!',
         sourcesA: [
           {
             path: 'utils/PriceHelper.php',
@@ -867,8 +867,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-price-1',
             order: 1,
-            title: 'Đổi kiểu tiền tệ float → int64 cents',
-            description: 'Loại bỏ sai số dấu phẩy động của PHP float bằng đơn vị cents.',
+            title: 'Switch Currency Type from float to int64 Cents',
+            description: 'Eliminate PHP floating-point rounding drift using deterministic integer cents.',
             transformationType: 'pattern_shift',
             fromLabel: 'float $subtotal',
             toLabel: 'int64 subtotalCents',
@@ -876,8 +876,8 @@ function createDefaultDemoStore(): StoreSchema {
           {
             id: 'fs-price-2',
             order: 2,
-            title: 'Đối chiếu danh sách mã giảm giá (Đang thiếu FLASH50)',
-            description: 'Commit gần nhất ở A đã thêm FLASH50 nhưng chưa được đồng bộ sang B.',
+            title: 'Verify Coupon Parity (Missing FLASH50)',
+            description: 'Recent commit in A added FLASH50 ($50 off >= $250) which has not been ported to B yet.',
             transformationType: 'rewrite',
             fromLabel: 'PriceHelper.php:15-17',
             toLabel: 'calculator.go:10-24 (Missing!)',
@@ -889,7 +889,7 @@ function createDefaultDemoStore(): StoreSchema {
             kind: 'method',
             label: 'calculateDiscount() → CalculateDiscountCents()',
             color: 'violet',
-            note: 'Hàm tính chiết khấu theo mã khuyến mãi.',
+            note: 'Calculates promotional discount based on coupon code.',
             sourceA: {
               path: 'utils/PriceHelper.php',
               line: 4,
@@ -971,16 +971,16 @@ function createDefaultDemoStore(): StoreSchema {
         startLine: 15,
         endLine: 17,
         mappingId: 'map-pricing-engine',
-        author: 'Minh TechLead',
+        author: 'Alex TechLead',
         role: 'human',
         severity: 'warning',
         status: 'open',
-        body: 'Commit mới bên PHP vừa bổ sung mã FLASH50 cho chiến dịch cuối năm. Nhớ báo team Go cập nhật gấp!',
+        body: 'The latest commit in PHP added the FLASH50 promo code for the seasonal campaign. Make sure the Go team ports this rule!',
         replies: [
           {
             id: 'rep-1',
-            author: 'Lan Backend',
-            body: 'Đã nhận, mình đang xem diff bên Go để bổ sung case FLASH50 = 5000 cents.',
+            author: 'Sam Backend',
+            body: 'Got it — checking the Go diff now to add `case "FLASH50"` returning 5000 cents.',
             createdAt: now,
           },
         ],
@@ -998,7 +998,7 @@ function createDefaultDemoStore(): StoreSchema {
         role: 'agent',
         severity: 'critical',
         status: 'open',
-        body: 'Phát hiện thiếu nhánh `case "FLASH50"` so với `utils/PriceHelper.php` (A). Đơn hàng >= $250 nhập FLASH50 sẽ trả về 0 thay vì giảm $50.',
+        body: 'Missing `case "FLASH50"` branch compared to `utils/PriceHelper.php` (A). Orders >= $250 using FLASH50 will return 0 instead of a $50 discount.',
         replies: [],
         createdAt: now,
       },
@@ -1014,7 +1014,7 @@ function createDefaultDemoStore(): StoreSchema {
         role: 'agent',
         severity: 'critical',
         status: 'open',
-        body: '`verifySignedJWT` hiện đang trả về giá trị stub `42, "admin", true`. Cần thay bằng kiểm chứng chữ ký JWT thật trước khi merge.',
+        body: '`verifySignedJWT` currently returns stubbed values `42, "admin", true`. Replace with real cryptographic JWT verification before release.',
         replies: [],
         createdAt: now,
       },
@@ -1026,11 +1026,11 @@ function createDefaultDemoStore(): StoreSchema {
         startLine: 10,
         endLine: 53,
         mappingId: 'map-order-create',
-        author: 'An Architect',
+        author: 'Jordan Architect',
         role: 'human',
         severity: 'info',
         status: 'resolved',
-        body: 'Đã xác nhận tách luồng createOrder thành Handler + Service + DTO giúp tách biệt hoàn toàn transport và business logic.',
+        body: 'Confirmed decomposition of createOrder into Handler + Service + DTO cleanly separates HTTP transport from business logic.',
         replies: [],
         createdAt: now,
       },
@@ -1047,11 +1047,11 @@ function createDefaultDemoStore(): StoreSchema {
         equivalenceScore: 70,
         verdict: 'minor_gaps',
         executiveSummary:
-          'Chuyển đổi sang int64 cents là bước cải tiến tốt, nhưng phát hiện 1 điểm lệch nghiệp vụ nghiêm trọng: mã khuyến mãi FLASH50 bên PHP chưa được port sang Go.',
+          'Switching to int64 cents is a strong improvement, but 1 critical parity gap was found: the FLASH50 promo code from PHP has not been ported to Go.',
         migrationFlowProof: [
-          'Bước 1 (pattern_shift): float $subtotal (PHP) → int64 subtotalCents (Go) loại bỏ sai số làm tròn.',
-          'Bước 2 (rewrite): WELCOME10 và VIP25 khớp công thức (10% và 25% tối đa $75 cho đơn >= $100).',
-          'Bước 3 (gap): Thiếu hoàn toàn nhánh FLASH50 (đơn >= $250 giảm $50) so với bản PHP.',
+          'Step 1 (pattern_shift): float $subtotal (PHP) → int64 subtotalCents (Go) eliminates floating-point rounding drift.',
+          'Step 2 (rewrite): WELCOME10 and VIP25 match legacy rules (10% off, and 25% capped at $75 for orders >= $100).',
+          'Step 3 (gap): Missing FLASH50 branch ($50 off orders >= $250) present in legacy PHP.',
         ],
         findingsA: [
           {
@@ -1059,8 +1059,8 @@ function createDefaultDemoStore(): StoreSchema {
             side: 'A',
             severity: 'warning',
             category: 'logic',
-            title: 'Có nhánh FLASH50 ở commit mới nhất bên A',
-            detail: 'Dòng 15-17 xử lý mã FLASH50 nhưng chưa có unit test ràng buộc contract với service mới.',
+            title: 'FLASH50 branch exists in latest commit on Side A',
+            detail: 'Lines 15-17 handle FLASH50, but lack a shared contract test ensuring parity with the new Go service.',
             path: 'utils/PriceHelper.php',
             lineRange: [15, 17],
           },
@@ -1071,8 +1071,8 @@ function createDefaultDemoStore(): StoreSchema {
             side: 'B',
             severity: 'critical',
             category: 'logic',
-            title: 'Thiếu case "FLASH50" trong CalculateDiscountCents',
-            detail: 'Cần bổ sung: `case "FLASH50": if subtotalCents >= 25000 { return 5000 }` để đạt 100% tương đương nghiệp vụ.',
+            title: 'Missing case "FLASH50" in CalculateDiscountCents',
+            detail: 'Add `case "FLASH50": if subtotalCents >= 25000 { return 5000 }` to achieve 100% business parity.',
             path: 'pkg/money/calculator.go',
             lineRange: [10, 24],
           },
@@ -1085,9 +1085,9 @@ function createDefaultDemoStore(): StoreSchema {
         id: 'trc-seed-1',
         type: 'milestone',
         side: 'B',
-        title: 'Khởi tạo khung Go 1.23 Clean Architecture (Kiến trúc Mới)',
+        title: 'Initialized Go 1.23 Clean Architecture Scaffold',
         detail:
-          'Thiết lập tách lớp chuẩn: cmd/server, internal/handler, internal/service, internal/repository, internal/middleware, internal/dto và pkg/money thay thế mô hình PHP MVC nguyên khối.',
+          'Established layered package boundaries: cmd/server, internal/handler, internal/service, internal/repository, internal/middleware, internal/dto, and pkg/money replacing the monolithic PHP MVC layout.',
         author: 'Migration Architect',
         actorRole: 'human',
         color: 'violet',
@@ -1101,10 +1101,10 @@ function createDefaultDemoStore(): StoreSchema {
         id: 'trc-seed-2',
         type: 'decision',
         side: 'BOTH',
-        title: 'ADR-01: Tách OrderController::createOrder (1→3) sang Handler + Service + DTO',
+        title: 'ADR-01: Split OrderController::createOrder (1→3) into Handler + Service + DTO',
         detail:
-          'Quyết định loại bỏ mảng động $request của PHP, định nghĩa struct CreateOrderRequest rõ ràng và chuyển toàn bộ phép tính tiền tệ sang đơn vị int64 cents.',
-        author: 'An Architect',
+          'Replaced untyped PHP $request arrays with explicit CreateOrderRequest structs and standardized all currency calculations onto deterministic int64 cents.',
+        author: 'Jordan Architect',
         actorRole: 'human',
         color: 'emerald',
         sourcePathA: 'controllers/OrderController.php',
@@ -1117,9 +1117,9 @@ function createDefaultDemoStore(): StoreSchema {
         id: 'trc-seed-3',
         type: 'decision',
         side: 'B',
-        title: 'ADR-02: Chuyển xác thực từ PHP $_SESSION sang Stateless JWT Middleware',
+        title: 'ADR-02: Migrate PHP $_SESSION Auth to Stateless JWT Middleware',
         detail:
-          'Thay cơ chế session server-side và base64 token bằng middleware RequireAuth + RequireAdmin gắn context.Context. Đang chờ hoàn thiện kiểm chứng chữ ký JWT thật.',
+          'Replaced server-side sessions and unsigned base64 tokens with RequireAuth + RequireAdmin context.Context middleware. Pending real JWT signature verification.',
         author: 'Security Review Agent',
         actorRole: 'agent',
         color: 'blue',
@@ -1133,9 +1133,9 @@ function createDefaultDemoStore(): StoreSchema {
         id: 'trc-seed-4',
         type: 'agent_reviewed',
         side: 'BOTH',
-        title: 'AI Agent phát hiện thiếu nhánh FLASH50 ở pkg/money/calculator.go',
+        title: 'AI Agent flagged missing FLASH50 branch in pkg/money/calculator.go',
         detail:
-          'Đối chiếu PriceHelper.php (A) và calculator.go (B) đạt 70/100: bản Go đã chuyển int64 cents tốt nhưng chưa port mã khuyến mãi FLASH50 từ commit mới bên A.',
+          'Compared PriceHelper.php (A) vs calculator.go (B) scoring 70/100: integer cents refactor is solid, but FLASH50 coupon parity is missing.',
         author: 'AI Agent (cross-lang-heuristic-v1)',
         actorRole: 'agent',
         color: 'rose',
@@ -1173,7 +1173,6 @@ export function loadStore(): StoreSchema {
   }
   const raw = fs.readFileSync(storeFile, 'utf8');
   cachedStore = JSON.parse(raw) as StoreSchema;
-  // Backfill traceHistory and symbolLinks for existing persisted workspaces
   let migrated = false;
   const fallbackDemo = createDefaultDemoStore();
   for (const [id, ws] of Object.entries(cachedStore.workspaces)) {

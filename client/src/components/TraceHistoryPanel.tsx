@@ -49,15 +49,15 @@ const TYPE_META: Record<
   TraceEventType,
   { label: string; group: FilterGroup }
 > = {
-  milestone: { label: 'Dấu mốc kiến trúc', group: 'decisions' },
-  decision: { label: 'Quyết định ADR', group: 'decisions' },
-  mapping_created: { label: 'Tạo ánh xạ A→B', group: 'mappings' },
-  mapping_updated: { label: 'Cập nhật ánh xạ', group: 'mappings' },
-  mapping_deleted: { label: 'Gỡ ánh xạ', group: 'mappings' },
-  agent_reviewed: { label: 'AI Agent Đánh giá', group: 'agent' },
-  branch_switched: { label: 'Chuyển Git Branch', group: 'git' },
-  comment_added: { label: 'Ghi chú Review', group: 'comments' },
-  comment_resolved: { label: 'Đã xử lý Review', group: 'comments' },
+  milestone: { label: 'Architecture Milestone', group: 'decisions' },
+  decision: { label: 'ADR Decision', group: 'decisions' },
+  mapping_created: { label: 'Mapping Created', group: 'mappings' },
+  mapping_updated: { label: 'Mapping Updated', group: 'mappings' },
+  mapping_deleted: { label: 'Mapping Removed', group: 'mappings' },
+  agent_reviewed: { label: 'AI Agent Review', group: 'agent' },
+  branch_switched: { label: 'Git Branch Switch', group: 'git' },
+  comment_added: { label: 'Review Comment', group: 'comments' },
+  comment_resolved: { label: 'Comment Resolved', group: 'comments' },
 };
 
 function renderTypeIcon(type: TraceEventType) {
@@ -163,12 +163,12 @@ export function TraceHistoryPanel({
 
   const handleExportMarkdown = () => {
     const lines = [
-      `# Lịch sử Ghi dấu Truy vết Kiến trúc Mới — ${projectName}`,
+      `# New Architecture Trace History — ${projectName}`,
       '',
-      `- **Kiến trúc cũ (A):** ${sideALabel}`,
-      `- **Kiến trúc mới (B):** ${sideBLabel}`,
-      `- **Nhánh B hiện tại:** ${gitB?.currentBranch || 'N/A'} ${gitB?.recentCommits[0] ? `(${gitB.recentCommits[0].shortHash})` : ''}`,
-      `- **Xuất lúc:** ${new Date().toLocaleString('vi-VN')}`,
+      `- **Legacy Architecture (A):** ${sideALabel}`,
+      `- **New Architecture (B):** ${sideBLabel}`,
+      `- **Current Branch (B):** ${gitB?.currentBranch || 'N/A'} ${gitB?.recentCommits[0] ? `(${gitB.recentCommits[0].shortHash})` : ''}`,
+      `- **Exported at:** ${new Date().toLocaleString('en-US')}`,
       '',
       '---',
       '',
@@ -176,13 +176,13 @@ export function TraceHistoryPanel({
         const meta = TYPE_META[t.type]?.label ?? t.type;
         const pathLine =
           t.sourcePathA || t.targetPathB
-            ? `- **Phạm vi:** \`${t.sourcePathA ?? '—'}\` → \`${t.targetPathB ?? '—'}\`\n`
+            ? `- **Scope:** \`${t.sourcePathA ?? '—'}\` → \`${t.targetPathB ?? '—'}\`\n`
             : '';
         const gitLine =
           t.gitBranchB || t.gitCommitB
             ? `- **Git B:** \`${t.gitBranchB ?? ''}\` ${t.gitCommitB ? `(\`${t.gitCommitB}\`)` : ''}\n`
             : '';
-        return `### ${idx + 1}. [${meta}] ${t.title}\n- **Thời gian:** ${new Date(t.createdAt).toLocaleString('vi-VN')} · **Người thực hiện:** ${t.author}\n${pathLine}${gitLine}\n${t.detail}\n`;
+        return `### ${idx + 1}. [${meta}] ${t.title}\n- **Time:** ${new Date(t.createdAt).toLocaleString('en-US')} · **Author:** ${t.author}\n${pathLine}${gitLine}\n${t.detail}\n`;
       }),
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
@@ -202,10 +202,10 @@ export function TraceHistoryPanel({
           <History className="h-4 w-4 text-secondary" />
           <div>
             <h1 className="text-xs font-semibold tracking-tight text-primary">
-              Lịch sử Ghi dấu Truy vết Kiến trúc Mới ({sideBLabel})
+              New Architecture Trace History ({sideBLabel})
             </h1>
             <p className="text-[11px] text-secondary">
-              Tự động lưu nhật ký quyết định ADR, ánh xạ A → B, chuyển nhánh Git, đánh giá AI Agent và mốc phát hành.
+              Automatically tracks ADR decisions, A → B mappings, Git branch switches, AI Agent reviews, and milestones.
             </p>
           </div>
         </div>
@@ -213,13 +213,13 @@ export function TraceHistoryPanel({
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="surface-elevated hidden items-center gap-3 rounded-md border border-hairline px-3 py-1 text-[11px] sm:flex">
             <span className="text-secondary">
-              Tổng: <strong className="font-mono text-primary">{counts.total}</strong>
+              Total: <strong className="font-mono text-primary">{counts.total}</strong>
             </span>
             <span className="text-secondary">
-              ADR/Mốc: <strong className="font-mono text-primary">{counts.decisions}</strong>
+              ADRs: <strong className="font-mono text-primary">{counts.decisions}</strong>
             </span>
             <span className="text-secondary">
-              Ánh xạ: <strong className="font-mono text-primary">{counts.mappings}</strong>
+              Mappings: <strong className="font-mono text-primary">{counts.mappings}</strong>
             </span>
             <span className="text-secondary">
               AI: <strong className="font-mono text-primary">{counts.agent}</strong>
@@ -231,7 +231,7 @@ export function TraceHistoryPanel({
             className="btn-secondary inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium"
           >
             <Download className="h-3.5 w-3.5" />
-            Xuất Markdown
+            Export Markdown
           </button>
         </div>
       </div>
@@ -244,12 +244,12 @@ export function TraceHistoryPanel({
             <div className="flex flex-wrap items-center gap-1 text-[11px]">
               {(
                 [
-                  { id: 'all', label: 'Tất cả' },
-                  { id: 'decisions', label: 'Dấu mốc & ADR' },
-                  { id: 'mappings', label: 'Ánh xạ A→B' },
+                  { id: 'all', label: 'All' },
+                  { id: 'decisions', label: 'Milestones & ADRs' },
+                  { id: 'mappings', label: 'A→B Mappings' },
                   { id: 'agent', label: 'AI Agent' },
                   { id: 'git', label: 'Git Branch' },
-                  { id: 'comments', label: 'Review' },
+                  { id: 'comments', label: 'Reviews' },
                 ] as const
               ).map((item) => (
                 <button
@@ -273,7 +273,7 @@ export function TraceHistoryPanel({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Tìm file, commit, nội dung..."
+                placeholder="Search files, commits, notes..."
                 className="field-input w-full py-1 pl-8 pr-2.5 text-xs"
               />
             </div>
@@ -282,7 +282,7 @@ export function TraceHistoryPanel({
           <div className="custom-scroll flex-1 overflow-y-auto p-4">
             {filteredTraces.length === 0 ? (
               <div className="surface-panel rounded-lg border border-hairline p-8 text-center text-xs text-muted">
-                Không có dấu vết truy vết nào khớp với bộ lọc hiện tại.
+                No trace entries match the current filter.
               </div>
             ) : (
               <div className="relative ml-3 space-y-2.5 border-l border-hairline pl-5">
@@ -314,7 +314,7 @@ export function TraceHistoryPanel({
                             {meta.label}
                           </span>
                           <span className="surface-subtle rounded px-1.5 py-0.5 font-mono text-[10px] text-secondary">
-                            {tr.side === 'BOTH' ? 'A → B' : `Bên ${tr.side}`}
+                            {tr.side === 'BOTH' ? 'A → B' : `Side ${tr.side}`}
                           </span>
                           {tr.score !== undefined && (
                             <span className="surface-elevated rounded border border-hairline px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-primary">
@@ -337,12 +337,12 @@ export function TraceHistoryPanel({
 
                         <div className="flex items-center gap-2 text-[11px] text-muted">
                           <span className="tabular-nums">
-                            {new Date(tr.createdAt).toLocaleString('vi-VN')}
+                            {new Date(tr.createdAt).toLocaleString('en-US')}
                           </span>
                           <button
                             type="button"
                             onClick={() => void onDeleteTrace(tr.id)}
-                            aria-label="Xóa dấu vết"
+                            aria-label="Delete trace entry"
                             className="btn-ghost rounded p-1 hover:text-rose-400"
                           >
                             <Trash2 className="h-3 w-3" />
@@ -370,7 +370,7 @@ export function TraceHistoryPanel({
                                 })
                               }
                               className="btn-secondary inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-[10px]"
-                              title="Mở đối chiếu vị trí này"
+                              title="Open comparison for this target"
                             >
                               {tr.sourcePathA && (
                                 <span className="text-secondary">{tr.sourcePathA}</span>
@@ -407,11 +407,11 @@ export function TraceHistoryPanel({
           <div className="flex items-center gap-2">
             <BookmarkCheck className="h-4 w-4 text-secondary" />
             <h2 className="text-xs font-semibold text-primary">
-              Ghi dấu Truy vết Kiến trúc Mới
+              Record New Architecture Trace
             </h2>
           </div>
           <p className="mt-1 text-[11px] text-secondary">
-            Lưu lại quyết định thiết kế (ADR), xác nhận hoàn tất migrate hoặc mốc kiểm định mới cho Kiến trúc B.
+            Capture an Architecture Decision Record (ADR), migration sign-off, or release milestone for Architecture B.
           </p>
 
           {gitB?.isGitRepo && (
@@ -430,7 +430,7 @@ export function TraceHistoryPanel({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="mb-1 block font-medium text-secondary">
-                  Loại dấu vết
+                  Entry Type
                 </label>
                 <select
                   value={type}
@@ -439,56 +439,56 @@ export function TraceHistoryPanel({
                   }
                   className="field-input w-full px-2 py-1.5 text-xs"
                 >
-                  <option value="decision">Quyết định ADR</option>
-                  <option value="milestone">Dấu mốc kiến trúc</option>
+                  <option value="decision">ADR Decision</option>
+                  <option value="milestone">Architecture Milestone</option>
                 </select>
               </div>
               <div>
                 <label className="mb-1 block font-medium text-secondary">
-                  Phạm vi
+                  Scope
                 </label>
                 <select
                   value={side}
                   onChange={(e) => setSide(e.target.value as Side | 'BOTH')}
                   className="field-input w-full px-2 py-1.5 text-xs"
                 >
-                  <option value="B">Kiến trúc B (Mới)</option>
-                  <option value="BOTH">Đối chiếu A → B</option>
-                  <option value="A">Kiến trúc A (Cũ)</option>
+                  <option value="B">Architecture B (New)</option>
+                  <option value="BOTH">Comparison A → B</option>
+                  <option value="A">Architecture A (Legacy)</option>
                 </select>
               </div>
             </div>
 
             <div>
               <label className="mb-1 block font-medium text-secondary">
-                Tiêu đề dấu vết *
+                Title *
               </label>
               <input
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="VD: ADR-03: Chốt chuẩn hóa int64 cents cho toàn bộ module Money"
+                placeholder="e.g. ADR-03: Standardize int64 cents across Money module"
                 className="field-input w-full px-2.5 py-1.5 text-xs"
               />
             </div>
 
             <div>
               <label className="mb-1 block font-medium text-secondary">
-                Chi tiết & Lý do kiến trúc *
+                Details & Rationale *
               </label>
               <textarea
                 required
                 rows={4}
                 value={detail}
                 onChange={(e) => setDetail(e.target.value)}
-                placeholder="Ghi rõ thay đổi cấu trúc, lý do chọn giải pháp mới bên B, các lưu ý tương thích ngược với A..."
+                placeholder="Document structural changes, rationale for Architecture B, and compatibility notes with A..."
                 className="field-input w-full resize-none p-2.5 text-xs leading-relaxed"
               />
             </div>
 
             <div>
               <label className="mb-1 block font-medium text-secondary">
-                Liên kết Mapping sẵn có (tùy chọn)
+                Link Existing Mapping (optional)
               </label>
               <select
                 value={mappingId}
@@ -504,7 +504,7 @@ export function TraceHistoryPanel({
                 }}
                 className="field-input w-full px-2 py-1.5 text-xs"
               >
-                <option value="">-- Không chọn --</option>
+                <option value="">-- None --</option>
                 {mappings.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.title}
@@ -516,7 +516,7 @@ export function TraceHistoryPanel({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="mb-1 block font-medium text-secondary">
-                  Đích Bên B (Mới)
+                  Target Path (B)
                 </label>
                 <input
                   value={targetPathB}
@@ -527,7 +527,7 @@ export function TraceHistoryPanel({
               </div>
               <div>
                 <label className="mb-1 block font-medium text-secondary">
-                  Nguồn Bên A (Cũ)
+                  Source Path (A)
                 </label>
                 <input
                   value={sourcePathA}
@@ -541,7 +541,7 @@ export function TraceHistoryPanel({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="mb-1 block font-medium text-secondary">
-                  Người ghi dấu
+                  Author
                 </label>
                 <input
                   value={author}
@@ -551,7 +551,7 @@ export function TraceHistoryPanel({
               </div>
               <div>
                 <label className="mb-1 block font-medium text-secondary">
-                  Màu đánh dấu
+                  Marker Color
                 </label>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {(Object.keys(HIGHLIGHT_COLORS) as HighlightColorId[]).map(
@@ -580,7 +580,7 @@ export function TraceHistoryPanel({
               className="btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium"
             >
               <Plus className="h-3.5 w-3.5" />
-              {saving ? 'Đang lưu dấu vết...' : 'Ghi dấu vào Lịch sử Truy vết'}
+              {saving ? 'Recording trace...' : 'Record to Trace History'}
             </button>
           </form>
         </aside>

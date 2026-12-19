@@ -34,7 +34,7 @@ export function GitToolsPanel({
 }: GitToolsPanelProps) {
   const [selectedSide, setSelectedSide] = useState<Side>('B');
   const [diffTitle, setDiffTitle] = useState<string>(
-    'Chọn file thay đổi hoặc commit để xem chi tiết patch'
+    'Select a modified file or commit to inspect the patch diff'
   );
   const [diffText, setDiffText] = useState<string>('');
   const [loadingDiff, setLoadingDiff] = useState(false);
@@ -51,7 +51,7 @@ export function GitToolsPanel({
       setDiffTitle(`Repo ${side} · ${res.title}`);
       setDiffText(res.diff);
     } catch (err) {
-      setDiffTitle(`Repo ${side} · Lỗi đọc Git Diff`);
+      setDiffTitle(`Repo ${side} · Failed to load Git diff`);
       setDiffText(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoadingDiff(false);
@@ -73,7 +73,7 @@ export function GitToolsPanel({
       await api.checkoutGitBranch(projectId, side, branch);
       onRefreshGit();
     } catch (err) {
-      setCheckoutError(err instanceof Error ? err.message : 'Checkout thất bại');
+      setCheckoutError(err instanceof Error ? err.message : 'Branch checkout failed');
     }
   };
 
@@ -109,7 +109,7 @@ export function GitToolsPanel({
               value={summary.currentBranch}
               onChange={(e) => void handleCheckout(side, e.target.value)}
               className="field-input px-2 py-0.5 font-mono text-xs"
-              aria-label={`Chọn branch cho Repo ${side}`}
+              aria-label={`Select branch for Repo ${side}`}
             >
               {summary.branches.map((b) => (
                 <option key={b} value={b}>
@@ -123,26 +123,26 @@ export function GitToolsPanel({
 
       {!summary || !summary.isGitRepo ? (
         <div className="p-4 text-xs text-muted">
-          {summary?.error ?? 'Thư mục chưa khởi tạo Git.'}
+          {summary?.error ?? 'Directory is not a Git repository.'}
         </div>
       ) : (
         <div className="space-y-4 p-3.5 text-xs">
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <span className="font-medium text-secondary">
-                Thay đổi chưa commit ({summary.modifiedFiles.length})
+                Uncommitted Changes ({summary.modifiedFiles.length})
               </span>
               <button
                 type="button"
                 onClick={() => void loadDiff(side)}
                 className="text-[11px] font-medium text-primary hover:underline"
               >
-                Xem toàn bộ diff
+                View full diff
               </button>
             </div>
             {summary.modifiedFiles.length === 0 ? (
               <div className="surface-editor rounded-md border border-hairline px-3 py-2 text-[11px] text-muted">
-                Working tree sạch — chưa có chỉnh sửa mới.
+                Working tree clean — no uncommitted edits.
               </div>
             ) : (
               <div className="space-y-1">
@@ -170,7 +170,7 @@ export function GitToolsPanel({
                       {mapped && (
                         <span className="inline-flex shrink-0 items-center gap-1 rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-medium text-rose-400">
                           <AlertTriangle className="h-3 w-3" />
-                          Cần rà Mapping
+                          Review Mapping
                         </span>
                       )}
                     </button>
@@ -182,7 +182,7 @@ export function GitToolsPanel({
 
           <div>
             <div className="mb-1.5 font-medium text-secondary">
-              Lịch sử Commit ({summary.recentCommits.length})
+              Commit History ({summary.recentCommits.length})
             </div>
             <div className="custom-scroll max-h-48 space-y-1 overflow-y-auto pr-1">
               {summary.recentCommits.map((c) => (
@@ -203,7 +203,7 @@ export function GitToolsPanel({
                       </span>
                     </div>
                     <div className="mt-0.5 pl-5 text-[10px] text-muted">
-                      {c.authorName} · {new Date(c.date).toLocaleString('vi-VN')}
+                      {c.authorName} · {new Date(c.date).toLocaleString('en-US')}
                     </div>
                   </div>
                 </button>
@@ -220,10 +220,10 @@ export function GitToolsPanel({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-sm font-semibold tracking-tight text-primary">
-            Trung tâm Git Song song (A & B)
+            Dual-Repo Git Workbench (A & B)
           </h2>
           <p className="text-xs text-secondary">
-            Quản lý branch, lịch sử commit, patch diff và phát hiện thay đổi ảnh hưởng đến Mapping.
+            Manage branches, commit logs, patch diffs, and stale-mapping alerts across both repositories.
           </p>
         </div>
         <button
@@ -232,7 +232,7 @@ export function GitToolsPanel({
           className="btn-secondary inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Làm mới
+          Refresh
         </button>
       </div>
 
@@ -257,7 +257,7 @@ export function GitToolsPanel({
             </span>
           </div>
           {loadingDiff && (
-            <span className="text-[11px] text-muted">Đang tải diff...</span>
+            <span className="text-[11px] text-muted">Loading diff...</span>
           )}
         </div>
         <pre className="surface-editor custom-scroll flex-1 overflow-auto p-3 font-mono text-xs leading-relaxed">
@@ -279,7 +279,7 @@ export function GitToolsPanel({
                   </div>
                 );
               })
-            : 'Chọn một commit hoặc file thay đổi ở trên để xem chi tiết patch.'}
+            : 'Select a commit or modified file above to view its patch diff.'}
         </pre>
       </div>
     </div>

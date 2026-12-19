@@ -274,7 +274,7 @@ export function FileTreePanel({
             {isLinkedTarget && side === 'B' && (
               <span
                 className="surface-subtle inline-flex items-center justify-center rounded p-0.5 text-primary"
-                title="Đích liên quan từ A"
+                title="Linked target from Architecture A"
               >
                 <Link2 className="h-3 w-3" />
               </span>
@@ -334,7 +334,7 @@ export function FileTreePanel({
               />
             )}
             <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
-              {side === 'A' ? 'Kiến trúc A' : 'Kiến trúc B'}
+              {side === 'A' ? 'Architecture A' : 'Architecture B'}
             </span>
             <span className="surface-subtle rounded px-1.5 py-0.5 font-mono text-[10px] text-muted">
               {language}
@@ -352,8 +352,8 @@ export function FileTreePanel({
                     value={gitBranch}
                     disabled={switchingBranch}
                     onChange={(e) => onSwitchBranch(side, e.target.value)}
-                    aria-label={`Chọn branch cho kiến trúc ${side}`}
-                    title="Chuyển nhánh Git source code"
+                    aria-label={`Select Git branch for Architecture ${side}`}
+                    title="Switch Git source branch"
                     className="field-input max-w-[125px] truncate px-1.5 py-0.5 font-mono text-[11px] disabled:opacity-50"
                   >
                     {gitBranches.map((b) => (
@@ -376,7 +376,7 @@ export function FileTreePanel({
       <div className="custom-scroll flex-1 overflow-y-auto px-1.5 py-2 space-y-0.5">
         {tree.length === 0 ? (
           <div className="p-4 text-center text-xs text-muted">
-            Thư mục trống.
+            Empty directory.
           </div>
         ) : (
           tree.map((node) => renderNode(node, 0))

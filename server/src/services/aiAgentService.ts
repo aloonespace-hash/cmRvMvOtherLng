@@ -33,7 +33,7 @@ ${input.mapping.flowSteps
     : 'No explicit mapping selected; compare the two provided files directly.';
 
   const userCriteria = input.comparisonDescription?.trim()
-    ? `\nUser's Specific Comparison Criteria / Description:\n"""\n${input.comparisonDescription.trim()}\n"""\nMake sure to directly address every point in the user's description above.\n`
+    ? `\nUser's Specific Comparison Criteria:\n"""\n${input.comparisonDescription.trim()}\n"""\nAddress every requirement mentioned above.\n`
     : '';
 
   return `You are a Principal Cross-Language Migration Review Agent.
@@ -52,14 +52,14 @@ Return STRICT valid JSON (no markdown fences) matching this exact schema:
 {
   "equivalenceScore": number (0-100),
   "verdict": "equivalent" | "minor_gaps" | "major_divergence",
-  "executiveSummary": "Vietnamese concise architectural & logic verdict",
-  "migrationFlowProof": ["Step 1 proof in Vietnamese...", "Step 2..."],
+  "executiveSummary": "Concise English architectural and logic verdict",
+  "migrationFlowProof": ["Step 1 proof in English...", "Step 2..."],
   "findingsA": [
     {
       "severity": "info" | "suggestion" | "warning" | "critical",
       "category": "logic" | "architecture" | "error_handling" | "security" | "performance",
-      "title": "Short Vietnamese title",
-      "detail": "Detailed Vietnamese explanation",
+      "title": "Short English title",
+      "detail": "Detailed English explanation",
       "lineRange": [startLine, endLine]
     }
   ],
@@ -67,8 +67,8 @@ Return STRICT valid JSON (no markdown fences) matching this exact schema:
     {
       "severity": "info" | "suggestion" | "warning" | "critical",
       "category": "logic" | "architecture" | "error_handling" | "security" | "performance",
-      "title": "Short Vietnamese title",
-      "detail": "Detailed Vietnamese explanation",
+      "title": "Short English title",
+      "detail": "Detailed English explanation",
       "lineRange": [startLine, endLine]
     }
   ]
@@ -106,7 +106,7 @@ function normalizeFindings(
         obj.category === 'performance'
           ? obj.category
           : 'logic',
-      title: String(obj.title ?? 'Nhận xét đánh giá'),
+      title: String(obj.title ?? 'Review Finding'),
       detail: String(obj.detail ?? ''),
       path: filePath,
       lineRange:
@@ -124,7 +124,6 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
   const findingsB: AgentFinding[] = [];
   let score = 92;
 
-  // Heuristic 0: User-supplied comparison description matching
   const customDesc = input.comparisonDescription?.trim();
   if (customDesc) {
     const tokens = Array.from(
@@ -151,8 +150,8 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
         side: 'B',
         severity: 'warning',
         category: 'logic',
-        title: `Đối chiếu theo mô tả: chưa thấy ${missingInB.join(', ')} bên B`,
-        detail: `Theo mô tả yêu cầu ("${customDesc.slice(0, 140)}"), các từ khóa [${missingInB.join(', ')}] xuất hiện trong mã nguồn A nhưng chưa tìm thấy tương ứng rõ ràng trong file B.`,
+        title: `Criteria check: missing ${missingInB.join(', ')} in Side B`,
+        detail: `Based on your criteria ("${customDesc.slice(0, 140)}"), tokens [${missingInB.join(', ')}] appear in Side A but have no matching counterpart in Side B.`,
         path: input.fileBPath,
       });
     } else if (tokens.length > 0) {
@@ -161,14 +160,13 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
         side: 'B',
         severity: 'info',
         category: 'logic',
-        title: 'Đối chiếu theo mô tả yêu cầu so sánh',
-        detail: `Đã kiểm tra yêu cầu: "${customDesc}". Tìm thấy ${matchedInA.length} điểm khớp bên A và ${matchedInB.length} điểm khớp bên B.`,
+        title: 'Evaluated against custom comparison criteria',
+        detail: `Checked criteria: "${customDesc}". Found ${matchedInA.length} matching references in Side A and ${matchedInB.length} in Side B.`,
         path: input.fileBPath,
       });
     }
   }
 
-  // Heuristic 1: Coupon / business rule parity (e.g. FLASH50 string literal in code)
   const hasFlash50A = codeA.includes("'FLASH50'") || codeA.includes('"FLASH50"');
   const hasFlash50B = codeB.includes("'FLASH50'") || codeB.includes('"FLASH50"');
   if (hasFlash50A && !hasFlash50B) {
@@ -178,9 +176,9 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
       side: 'A',
       severity: 'warning',
       category: 'logic',
-      title: 'Quy tắc mã giảm giá FLASH50 tồn tại ở bản cũ',
+      title: 'Legacy code includes FLASH50 discount rule',
       detail:
-        'Mã nguồn A có xử lý mã khuyến mãi FLASH50 (giảm $50 cho đơn từ $250) nhưng chưa thấy xuất hiện trong mã nguồn B.',
+        'Side A implements the FLASH50 promo code ($50 off orders >= $250), which is not yet present in Side B.',
       path: input.fileAPath,
       lineRange: [15, 17],
     });
@@ -189,24 +187,23 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
       side: 'B',
       severity: 'critical',
       category: 'logic',
-      title: 'Thiếu nhánh xử lý coupon FLASH50 bên kiến trúc mới',
+      title: 'Missing FLASH50 coupon branch in new architecture',
       detail:
-        'Hàm CalculateDiscountCents bên Go chỉ xử lý WELCOME10 và VIP25. Nếu release sẽ làm mất ưu đãi FLASH50 của khách hàng. Đề xuất bổ sung case "FLASH50" (subtotalCents >= 25000 -> return 5000).',
+        'CalculateDiscountCents in Go only handles WELCOME10 and VIP25. Add `case "FLASH50": if subtotalCents >= 25000 { return 5000 }` before cutover.',
       path: input.fileBPath,
       lineRange: [10, 24],
     });
   }
 
-  // Heuristic 2: Float vs Integer cents
   if (codeA.includes('float') && codeB.includes('Cents')) {
     findingsA.push({
       id: `fnd-${crypto.randomUUID().slice(0, 8)}`,
       side: 'A',
       severity: 'suggestion',
       category: 'logic',
-      title: 'Tính toán tiền tệ bằng kiểu float có rủi ro sai số làm tròn',
+      title: 'Floating-point currency arithmetic risks rounding drift',
       detail:
-        'Kiến trúc cũ dùng float + round(..., 2), có thể lệch 1 cent với các phép cộng dồn nhiều dòng sản phẩm.',
+        'Legacy code uses float + round(..., 2), which can accumulate 1-cent errors across multi-item orders.',
       path: input.fileAPath,
       lineRange: [1, 20],
     });
@@ -215,24 +212,23 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
       side: 'B',
       severity: 'info',
       category: 'architecture',
-      title: 'Nâng cấp tốt: chuyển sang đơn vị cents (int64)',
+      title: 'Improvement: deterministic int64 cents representation',
       detail:
-        'Kiến trúc mới chuẩn hóa đơn vị tiền sang int64 cents giúp loại bỏ sai số dấu phẩy động. Lưu ý đảm bảo API gateway hoặc client đổi đơn vị đồng nhất khi chuyển đổi.',
+        'Side B standardizes currency onto int64 cents, eliminating floating-point precision bugs. Ensure API consumers align on minor units.',
       path: input.fileBPath,
       lineRange: [1, 28],
     });
   }
 
-  // Heuristic 3: Session vs Stateless JWT
   if (codeA.includes('$_SESSION') || codeA.includes('base64_encode')) {
     findingsA.push({
       id: `fnd-${crypto.randomUUID().slice(0, 8)}`,
       side: 'A',
       severity: 'critical',
       category: 'security',
-      title: 'Token base64 không có chữ ký số & phụ thuộc PHP Session',
+      title: 'Unsigned base64 token coupled with PHP $_SESSION',
       detail:
-        'Mã nguồn A tạo token bằng base64_encode thuần và lưu trạng thái vào $_SESSION, rất dễ bị giả mạo và khó scale ngang.',
+        'Legacy auth generates plain base64 tokens and depends on stateful server-side $_SESSION storage, limiting horizontal scaling.',
       path: input.fileAPath,
       lineRange: [20, 24],
     });
@@ -245,24 +241,23 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
       side: 'B',
       severity: 'critical',
       category: 'security',
-      title: 'Hàm verifySignedJWT đang dùng giá trị hardcode',
+      title: 'verifySignedJWT returns hardcoded stub values',
       detail:
-        'Middleware mới đã tách tầng xác thực tốt, nhưng verifySignedJWT đang trả về userID=42 cố định. Cần nối thư viện xác thực chữ ký HMAC/RSA và kiểm tra exp claim trước khi lên production.',
+        'Middleware separation is clean, but verifySignedJWT currently returns hardcoded userID=42 and role="admin". Wire real HMAC/RSA signature and exp verification before production.',
       path: input.fileBPath,
       lineRange: [44, 49],
     });
   }
 
-  // Heuristic 4: Transaction / Error handling
   if (codeA.includes('beginTransaction') && codeB.includes('BeginTx')) {
     findingsA.push({
       id: `fnd-${crypto.randomUUID().slice(0, 8)}`,
       side: 'A',
       severity: 'info',
       category: 'architecture',
-      title: 'PDO Transaction lồng trực tiếp trong ActiveRecord static',
+      title: 'PDO transaction coupled to static ActiveRecord singleton',
       detail:
-        'Tầng Model bên A vừa định nghĩa truy vấn SQL vừa gọi static singleton Database::getConnection(), khó viết unit test cô lập.',
+        'Side A couples SQL statements directly to static Database::getConnection(), making isolated unit testing difficult.',
       path: input.fileAPath,
       lineRange: [5, 36],
     });
@@ -271,23 +266,22 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
       side: 'B',
       severity: 'info',
       category: 'architecture',
-      title: 'Tách Repository Interface + defer tx.Rollback() chuẩn Go',
+      title: 'Clean Repository interface with context-aware BeginTx',
       detail:
-        'Kiến trúc B dùng context-aware BeginTx và interface OrderRepository giúp dễ mock test và tự động rollback khi gặp lỗi sớm.',
+        'Side B introduces an OrderRepository interface and uses defer tx.Rollback() for reliable rollback on early returns.',
       path: input.fileBPath,
       lineRange: [37, 68],
     });
   }
 
-  // Fallback general findings so every pair gets useful dual-side insight
   if (findingsA.length === 0) {
     findingsA.push({
       id: `fnd-${crypto.randomUUID().slice(0, 8)}`,
       side: 'A',
       severity: 'info',
       category: 'architecture',
-      title: `Phân tích nguồn cũ (${input.fileAPath ?? input.sideALabel})`,
-      detail: `File A dài ${codeA.split(/\r?\n/).length} dòng (${input.sideALanguage}). Logic nghiệp vụ và xử lý HTTP/DB đang gắn chặt theo kiểu nguyên khối, cần đối chiếu từng nhánh trả về mã lỗi HTTP.`,
+      title: `Legacy source overview (${input.fileAPath ?? input.sideALabel})`,
+      detail: `File A spans ${codeA.split(/\r?\n/).length} lines (${input.sideALanguage}). HTTP handling and domain logic are coupled; verify all error status codes against Side B.`,
       path: input.fileAPath,
       lineRange: [1, Math.min(25, Math.max(1, codeA.split(/\r?\n/).length))],
     });
@@ -299,8 +293,8 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
       side: 'B',
       severity: 'suggestion',
       category: 'architecture',
-      title: `Đánh giá kiến trúc mới (${input.fileBPath ?? input.sideBLabel})`,
-      detail: `File B dài ${codeB.split(/\r?\n/).length} dòng (${input.sideBLanguage}). Cấu trúc phân tầng rõ ràng hơn và có xử lý lỗi tường minh. Nên bổ sung contract test so sánh response JSON với bản A.`,
+      title: `Target architecture evaluation (${input.fileBPath ?? input.sideBLabel})`,
+      detail: `File B spans ${codeB.split(/\r?\n/).length} lines (${input.sideBLanguage}). Separation of concerns and explicit error propagation are improved; consider adding JSON contract parity tests.`,
       path: input.fileBPath,
       lineRange: [1, Math.min(25, Math.max(1, codeB.split(/\r?\n/).length))],
     });
@@ -311,12 +305,12 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
 
   const migrationFlowProof = input.mapping?.flowSteps?.length
     ? input.mapping.flowSteps.map(
-        (s) => `Bước ${s.order} (${s.transformationType}): ${s.fromLabel} → ${s.toLabel} — ${s.description}`
+        (s) => `Step ${s.order} (${s.transformationType}): ${s.fromLabel} → ${s.toLabel} — ${s.description}`
       )
     : [
-        `Đọc luồng xử lý gốc tại A (${input.fileAPath ?? 'N/A'}) với ngôn ngữ ${input.sideALanguage}.`,
-        `Ánh xạ cấu trúc sang kiến trúc phân tầng tại B (${input.fileBPath ?? 'N/A'}) bằng ${input.sideBLanguage}.`,
-        'Đối chiếu mã trạng thái HTTP, quy tắc nghiệp vụ biên và tính toàn vẹn dữ liệu giữa 2 bên.',
+        `Analyzed legacy execution path in A (${input.fileAPath ?? 'N/A'}, ${input.sideALanguage}).`,
+        `Mapped layered implementation in B (${input.fileBPath ?? 'N/A'}, ${input.sideBLanguage}).`,
+        'Cross-checked HTTP status codes, edge cases, and data integrity constraints across both sides.',
       ];
 
   return {
@@ -332,8 +326,8 @@ function runSmartMockAgent(input: RunAgentInput): AgentReviewReport {
     verdict,
     executiveSummary:
       verdict === 'equivalent'
-        ? `Kiến trúc B bảo toàn tốt logic cốt lõi từ A (${score}/100) đồng thời cải thiện khả năng tách lớp và kiểm thử.`
-        : `Phát hiện ${findingsB.filter((f) => f.severity === 'critical' || f.severity === 'warning').length} điểm lệch quan trọng giữa A và B (điểm tương đương ${score}/100). Cần xử lý các cảnh báo trước khi chuyển lưu lượng thực tế.`,
+        ? `Target architecture B preserves core business logic from A (${score}/100) while improving modularity and testability.`
+        : `Detected ${findingsB.filter((f) => f.severity === 'critical' || f.severity === 'warning').length} notable parity or security gap(s) between A and B (score ${score}/100). Resolve flagged items before production cutover.`,
     migrationFlowProof,
     findingsA,
     findingsB,
@@ -384,7 +378,7 @@ export async function runAgentReview(input: RunAgentInput): Promise<AgentReviewR
         parsed.verdict === 'equivalent' || parsed.verdict === 'major_divergence'
           ? parsed.verdict
           : 'minor_gaps',
-      executiveSummary: String(parsed.executiveSummary ?? 'Đã hoàn tất đánh giá bằng Gemini.'),
+      executiveSummary: String(parsed.executiveSummary ?? 'Completed evaluation with Gemini.'),
       migrationFlowProof: Array.isArray(parsed.migrationFlowProof)
         ? parsed.migrationFlowProof.map(String)
         : [],
@@ -441,7 +435,7 @@ export async function runAgentReview(input: RunAgentInput): Promise<AgentReviewR
         parsed.verdict === 'equivalent' || parsed.verdict === 'major_divergence'
           ? parsed.verdict
           : 'minor_gaps',
-      executiveSummary: String(parsed.executiveSummary ?? 'Đã hoàn tất đánh giá bằng OpenAI.'),
+      executiveSummary: String(parsed.executiveSummary ?? 'Completed evaluation with OpenAI.'),
       migrationFlowProof: Array.isArray(parsed.migrationFlowProof)
         ? parsed.migrationFlowProof.map(String)
         : [],

@@ -25,12 +25,12 @@ interface MigrationFlowCanvasProps {
 }
 
 const TRANSFORM_LABELS: Record<string, string> = {
-  split: 'Phân tách (1 → N)',
-  merge: 'Gộp (N → 1)',
-  rewrite: 'Chuyển đổi ngôn ngữ',
-  pattern_shift: 'Đổi mẫu thiết kế',
-  extract_layer: 'Tách tầng kiến trúc',
-  deprecate: 'Loại bỏ',
+  split: 'Split (1 → N)',
+  merge: 'Merge (N → 1)',
+  rewrite: 'Language Rewrite',
+  pattern_shift: 'Pattern Shift',
+  extract_layer: 'Extract Layer',
+  deprecate: 'Deprecate',
 };
 
 export function MigrationFlowCanvas({
@@ -70,7 +70,7 @@ export function MigrationFlowCanvas({
                   style={{ backgroundColor: 'var(--side-a)' }}
                 />
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
-                  A · Nguồn ({src.kind})
+                  A · Source ({src.kind})
                 </span>
               </div>
               <div className="mt-1.5 font-mono text-xs font-semibold text-primary">
@@ -133,7 +133,7 @@ export function MigrationFlowCanvas({
                     color: color.hex,
                   }}
                 >
-                  Bước {step.order}
+                  Step {step.order}
                 </span>
                 <span className="text-[10px] text-muted">
                   {TRANSFORM_LABELS[step.transformationType] ?? step.transformationType}
@@ -202,7 +202,7 @@ export function MigrationFlowCanvas({
                   style={{ backgroundColor: 'var(--side-b)' }}
                 />
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
-                  B · Đích ({tgt.kind})
+                  B · Target ({tgt.kind})
                 </span>
               </div>
               <div className="mt-1.5 font-mono text-xs font-semibold text-primary">
@@ -255,7 +255,7 @@ export function MigrationFlowCanvas({
         <div className="border-b border-hairline px-4 py-3">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
             <Workflow className="h-3.5 w-3.5" />
-            Luồng dẫn chứng ({mappings.length})
+            Migration Flows ({mappings.length})
           </div>
           <p className="mt-1 text-xs text-secondary">
             {sideALabel} → {sideBLabel}
@@ -296,7 +296,7 @@ export function MigrationFlowCanvas({
                 </p>
                 <div className="mt-2.5 flex items-center justify-between">
                   <span className="text-[11px] text-muted">
-                    {m.flowSteps.length} bước
+                    {m.flowSteps.length} steps
                   </span>
                   <button
                     type="button"
@@ -306,7 +306,7 @@ export function MigrationFlowCanvas({
                     }}
                     className="btn-ghost inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium"
                   >
-                    Mở Code <ExternalLink className="h-3 w-3" />
+                    Open Code <ExternalLink className="h-3 w-3" />
                   </button>
                 </div>
               </div>
@@ -338,7 +338,7 @@ export function MigrationFlowCanvas({
                 onClick={() => onInspectMappingInCode(focusMapping)}
                 className="btn-primary inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium"
               >
-                So sánh Code A <ArrowRight className="h-3.5 w-3.5" /> B
+                Compare Code A <ArrowRight className="h-3.5 w-3.5" /> B
               </button>
             </div>
             <div className="min-h-0 flex-1">
@@ -358,7 +358,7 @@ export function MigrationFlowCanvas({
           </>
         ) : (
           <div className="flex h-full items-center justify-center text-xs text-muted">
-            Chưa có mapping nào để hiển thị sơ đồ flow.
+            No mappings yet to display a migration flow diagram.
           </div>
         )}
       </div>

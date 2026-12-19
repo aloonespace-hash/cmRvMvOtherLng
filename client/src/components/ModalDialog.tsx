@@ -94,7 +94,7 @@ export function ModalDialog({
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
-          aria-label="Đóng hộp thoại"
+          aria-label="Close dialog"
           className="btn-ghost rounded-md p-1.5"
         >
           <X className="h-4 w-4" />

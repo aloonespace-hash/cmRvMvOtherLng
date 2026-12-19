@@ -117,7 +117,7 @@ export function App() {
           setFileB(data);
         }
       } catch (err) {
-        setGlobalError(err instanceof Error ? err.message : 'Không thể đọc file');
+        setGlobalError(err instanceof Error ? err.message : 'Unable to read file');
       }
     },
     []
@@ -147,7 +147,7 @@ export function App() {
         setSelectedPathA(null);
         setSelectedPathB(null);
       } catch (err) {
-        setGlobalError(err instanceof Error ? err.message : 'Lỗi tải workspace');
+        setGlobalError(err instanceof Error ? err.message : 'Failed to load workspace');
       }
     },
     [loadGitSummaries, openFile]
@@ -325,8 +325,8 @@ export function App() {
       } catch (err) {
         setGlobalError(
           err instanceof Error
-            ? `Không thể chuyển branch bên ${side}: ${err.message}`
-            : `Chuyển branch bên ${side} thất bại`
+            ? `Failed to switch branch on Side ${side}: ${err.message}`
+            : `Failed to switch branch on Side ${side}`
         );
       } finally {
         setSwitchingBranchSide(null);
@@ -363,7 +363,7 @@ export function App() {
       setShowReviewDock(true);
       setAgentTabSignal((s) => s + 1);
     } catch (err) {
-      setGlobalError(err instanceof Error ? err.message : 'Agent review thất bại');
+      setGlobalError(err instanceof Error ? err.message : 'Agent review failed');
     } finally {
       setRunningAgent(false);
     }
@@ -415,7 +415,7 @@ export function App() {
           <select
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
-            aria-label="Chọn dự án so sánh"
+            aria-label="Select comparison project"
             className="field-input max-w-[280px] truncate px-2.5 py-1 text-xs font-medium"
           >
             {projects.map((p) => (
@@ -429,16 +429,16 @@ export function App() {
             type="button"
             onClick={() => setShowNewProject(true)}
             className="btn-ghost group inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium"
-            title="Mở cặp thư mục Local A & B mới"
+            title="Open a new local folder pair (A & B)"
           >
             <FolderPlus className="h-3.5 w-3.5 transition-transform duration-150 group-hover:scale-110" />
-            <span className="hidden md:inline">Mở thư mục</span>
+            <span className="hidden md:inline">Open Folders</span>
           </button>
         </div>
 
         {/* Clean Segmented View Switcher */}
         <nav
-          aria-label="Chế độ xem"
+          aria-label="View mode"
           className="surface-app flex items-center gap-0.5 rounded-lg border border-hairline p-0.5"
         >
           <button
@@ -456,7 +456,7 @@ export function App() {
             }`}
           >
             <FolderTree className="h-3.5 w-3.5" />
-            {isComparingFile ? 'So sánh file' : 'Kiến trúc'}
+            {isComparingFile ? 'Compare Files' : 'Architecture'}
           </button>
           <button
             type="button"
@@ -483,7 +483,7 @@ export function App() {
             }`}
           >
             <History className="h-3.5 w-3.5" />
-            Truy vết
+            Trace
             <span className="font-mono text-[10px] tabular-nums text-muted">
               {workspace?.traceHistory?.length ?? 0}
             </span>
@@ -520,8 +520,8 @@ export function App() {
           <button
             type="button"
             onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-            aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-            title={theme === 'dark' ? 'Chế độ sáng' : 'Chế độ tối'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
             className="btn-ghost group rounded-md p-1.5"
           >
             {theme === 'dark' ? (
@@ -550,7 +550,7 @@ export function App() {
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {!workspace ? (
           <div className="flex h-full items-center justify-center text-xs text-muted">
-            Đang tải workspace A ↔ B...
+            Loading workspace A ↔ B...
           </div>
         ) : activeTab === 'compare' ? (
           !isComparingFile ? (
@@ -769,7 +769,7 @@ export function App() {
                     <ChevronUp className="h-3.5 w-3.5" />
                   )}
                   <MessageSquare className="h-3 w-3" />
-                  Bình luận ({openCommentsCount} đang mở)
+                  Comments ({openCommentsCount} open)
                 </button>
                 {latestScore !== undefined && (
                   <button

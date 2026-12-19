@@ -175,7 +175,7 @@ npm run build
 
 ## Using Your Own Local Repositories & AI Providers
 
-1. **Open any local project pair**: Click **Mở thư mục** (Open Folder) in the header, then use the built-in local folder browser or native OS folder dialog to select your **Architecture A** and **Architecture B** directories.
+1. **Open any local project pair**: Click **Open Folders** in the header, then use the built-in local folder browser or native OS folder dialog to select your **Architecture A** and **Architecture B** directories.
 2. **Configure real LLM evaluation**: Click the AI engine button in the top-right corner (`Mock Agent`) to switch to **Google Gemini** (e.g., `gemini-2.5-flash`) or **OpenAI** (e.g., `gpt-4o-mini`) with your API key. Keys are stored locally in `data/workspace-store.json` (git-ignored).
 
 ---

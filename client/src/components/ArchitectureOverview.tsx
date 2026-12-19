@@ -107,11 +107,11 @@ export function ArchitectureOverview({
           </div>
           <div>
             <h1 className="text-xs font-semibold tracking-tight text-primary">
-              Kiến trúc Thư mục A ↔ B
+              Folder Architecture A ↔ B
             </h1>
             <p className="text-xs text-secondary">
-              Chọn thư mục & branch để đối chiếu cấu trúc · Click vào một{' '}
-              <span className="font-medium text-primary">file</span> để mở so sánh code.
+              Select folders & branches to inspect architectural mapping · Click any{' '}
+              <span className="font-medium text-primary">file</span> to open side-by-side code comparison.
             </p>
           </div>
         </div>
@@ -124,7 +124,7 @@ export function ArchitectureOverview({
               className="btn-secondary inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium"
             >
               <PanelRightOpen className="h-3.5 w-3.5" />
-              Ánh xạ Kiến trúc
+              Architecture Mappings
             </button>
           )}
           <button
@@ -133,7 +133,7 @@ export function ArchitectureOverview({
             className="btn-secondary group inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium"
           >
             <Plus className="h-3.5 w-3.5 transition-transform duration-150 group-hover:rotate-90" />
-            Liên kết & Gửi Agent
+            Link & Send to Agent
           </button>
           <button
             type="button"
@@ -141,13 +141,13 @@ export function ArchitectureOverview({
             className="btn-primary group inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium"
           >
             <Workflow className="h-3.5 w-3.5" />
-            Sơ đồ Flow
+            Flow Diagram
             <ArrowRight className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5" />
           </button>
         </div>
       </div>
 
-      {/* Main Layout: Tree A (Left) | Tree B (Center) | Optional Ánh xạ Kiến trúc (Right) */}
+      {/* Main Layout: Tree A (Left) | Tree B (Center) | Optional Architecture Mappings (Right) */}
       <div
         className={`grid min-h-0 flex-1 grid-cols-1 divide-y divide-[var(--border-hairline)] lg:divide-x lg:divide-y-0 ${
           showMappingsPanel ? 'lg:grid-cols-[1fr_1fr_368px]' : 'lg:grid-cols-2'
@@ -160,7 +160,7 @@ export function ArchitectureOverview({
               {workspace.project.sideAPath}
             </span>
             <span className="shrink-0 font-mono tabular-nums">
-              {statsA.folders} thư mục · {statsA.files} file
+              {statsA.folders} folders · {statsA.files} files
             </span>
           </div>
           <div className="min-h-0 flex-1">
@@ -192,7 +192,7 @@ export function ArchitectureOverview({
               {workspace.project.sideBPath}
             </span>
             <span className="shrink-0 font-mono tabular-nums">
-              {statsB.folders} thư mục · {statsB.files} file
+              {statsB.folders} folders · {statsB.files} files
             </span>
           </div>
           <div className="min-h-0 flex-1">
@@ -217,13 +217,13 @@ export function ArchitectureOverview({
           </div>
         </div>
 
-        {/* Column 3 (Right): Calm Monochrome Dense-Row Ánh xạ Kiến trúc */}
+        {/* Column 3 (Right): Calm Monochrome Dense-Row Architecture Mappings */}
         {showMappingsPanel && (
           <aside className="surface-editor flex min-h-0 min-w-0 flex-col">
             <div className="surface-panel flex items-center justify-between border-b border-hairline px-3.5 py-2.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-primary">
                 <Layers className="h-3.5 w-3.5 text-secondary" />
-                Ánh xạ Kiến trúc
+                Architecture Mappings
                 <span className="surface-subtle rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-secondary">
                   {workspace.mappings.length}
                 </span>
@@ -231,8 +231,8 @@ export function ArchitectureOverview({
               <button
                 type="button"
                 onClick={() => setShowMappingsPanel(false)}
-                aria-label="Đóng bảng Ánh xạ Kiến trúc"
-                title="Đóng bảng Ánh xạ Kiến trúc"
+                aria-label="Close Architecture Mappings panel"
+                title="Close Architecture Mappings panel"
                 className="btn-ghost rounded p-1"
               >
                 <X className="h-3.5 w-3.5" />
@@ -249,19 +249,19 @@ export function ArchitectureOverview({
                 className="mb-1.5 flex items-center gap-1.5 font-medium text-primary"
               >
                 <Compass className="h-3.5 w-3.5 text-secondary" />
-                <span>Mô tả yêu cầu so sánh nội dung</span>
+                <span>Comparison Criteria</span>
               </label>
               <textarea
                 id="overview-compare-desc"
                 rows={2}
                 value={comparisonDescription}
                 onChange={(e) => onComparisonDescriptionChange(e.target.value)}
-                placeholder="VD: Kiểm tra công thức chiết khấu FLASH50, VAT 10% và mã lỗi HTTP..."
+                placeholder="e.g. Verify FLASH50 discount rule, 10% VAT formula, and HTTP status codes match between A and B..."
                 className="field-input w-full resize-none p-2 text-xs leading-relaxed"
               />
               <div className="mt-2 flex items-center justify-between gap-2">
                 <span className="text-[11px] text-muted">
-                  Gửi kèm tiêu chí cho AI Agent
+                  Sent as evaluation criteria to AI Agent
                 </span>
                 <button
                   type="button"
@@ -270,7 +270,7 @@ export function ArchitectureOverview({
                   className="btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium"
                 >
                   <Bot className="h-3.5 w-3.5" />
-                  {runningAgent ? 'Đang đánh giá...' : 'So sánh nội dung'}
+                  {runningAgent ? 'Evaluating...' : 'Compare Content'}
                 </button>
               </div>
             </div>
@@ -281,7 +281,7 @@ export function ArchitectureOverview({
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-medium text-primary">
                     <Link2 className="h-3.5 w-3.5 text-secondary" />
-                    Liên kết đang chọn
+                    Selected Link
                   </span>
                   <span className="surface-subtle rounded px-1.5 py-0.5 font-mono text-[10px] uppercase text-secondary">
                     {activeMapping.level}
@@ -293,12 +293,12 @@ export function ArchitectureOverview({
               </div>
             )}
 
-            {/* Dense-Row List of Architecture Mappings (Clean monochrome dividers, subtle stagger) */}
+            {/* Dense-Row List of Architecture Mappings */}
             <div className="custom-scroll flex-1 divide-y divide-[var(--border-hairline)] overflow-y-auto">
               {workspace.mappings.length === 0 ? (
                 <div className="p-6 text-center text-xs text-muted">
-                  Chưa có ánh xạ nào. Bấm{' '}
-                  <strong className="text-primary">Liên kết & Gửi Agent</strong> để tạo mới.
+                  No mappings yet. Click{' '}
+                  <strong className="text-primary">Link & Send to Agent</strong> to create one.
                 </div>
               ) : (
                 workspace.mappings.map((m, idx) => {
@@ -335,12 +335,12 @@ export function ArchitectureOverview({
                           {hasWarning ? (
                             <>
                               <AlertCircle className="h-3 w-3" style={{ color: 'var(--side-a)' }} />
-                              Cần rà soát
+                              Needs Review
                             </>
                           ) : (
                             <>
                               <CheckCircle2 className="h-3 w-3" style={{ color: 'var(--side-b)' }} />
-                              Đã khớp
+                              Mapped
                             </>
                           )}
                         </span>
@@ -369,10 +369,10 @@ export function ArchitectureOverview({
                             onSendMappingToAgent(m);
                           }}
                           className="btn-ghost inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium"
-                          title="Gửi mapping này cho AI Agent đánh giá"
+                          title="Send this mapping to AI Agent for review"
                         >
                           <Sparkles className="h-3 w-3" />
-                          Gửi Agent
+                          Send to Agent
                         </button>
                         {hasFiles && (
                           <button
@@ -384,7 +384,7 @@ export function ArchitectureOverview({
                             className="btn-secondary inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium"
                           >
                             <FileCode2 className="h-3 w-3" />
-                            Mở code
+                            Open Code
                           </button>
                         )}
                       </div>

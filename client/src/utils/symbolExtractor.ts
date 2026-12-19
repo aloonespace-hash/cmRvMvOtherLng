@@ -142,7 +142,7 @@ export function autoMatchFileSymbols(
         kind: sA.kind,
         label: `${sA.identifier} → ${matchB.identifier}`,
         color: KIND_DEFAULT_COLOR[sA.kind],
-        note: `Tự động khớp ${sA.kind} giữa ${fileAPath.split('/').pop()} và ${fileBPath.split('/').pop()}.`,
+        note: `Auto-matched ${sA.kind} between ${fileAPath.split('/').pop()} and ${fileBPath.split('/').pop()}.`,
         sourceA: {
           path: fileAPath,
           line: sA.line,

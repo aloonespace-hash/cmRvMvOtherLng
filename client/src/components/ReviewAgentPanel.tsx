@@ -161,7 +161,7 @@ export function ReviewAgentPanel({
             }`}
           >
             <MessageSquare className="h-3.5 w-3.5" />
-            Bình luận 2 bên
+            Comments (A & B)
             <span className="font-mono text-[11px] tabular-nums text-muted">
               {comments.length}
             </span>
@@ -196,7 +196,7 @@ export function ReviewAgentPanel({
                     : 'text-muted hover:text-primary'
                 }`}
               >
-                {f === 'ALL' ? 'Cả A & B' : f === 'A' ? 'Bên A' : 'Bên B'}
+                {f === 'ALL' ? 'Both A & B' : f === 'A' ? 'Side A' : 'Side B'}
               </button>
             ))}
           </div>
@@ -212,13 +212,13 @@ export function ReviewAgentPanel({
                   e.target.value as 'full' | 'logic' | 'security' | 'architecture'
                 )
               }
-              aria-label="Trọng tâm đánh giá AI Agent"
+              aria-label="AI Agent review focus"
               className="field-input px-2 py-0.5 text-xs"
             >
-              <option value="full">Toàn diện</option>
-              <option value="logic">Logic & Edge-case</option>
-              <option value="security">Bảo mật & Lỗi</option>
-              <option value="architecture">Kiến trúc</option>
+              <option value="full">Full Audit</option>
+              <option value="logic">Logic & Edge Cases</option>
+              <option value="security">Security & Errors</option>
+              <option value="architecture">Architecture</option>
             </select>
             <label className="inline-flex items-center gap-1.5 text-[11px] text-secondary">
               <input
@@ -226,7 +226,7 @@ export function ReviewAgentPanel({
                 checked={publishComments}
                 onChange={(e) => setPublishComments(e.target.checked)}
               />
-              Lưu thành comment
+              Save as comments
             </label>
             <button
               type="button"
@@ -240,7 +240,7 @@ export function ReviewAgentPanel({
               className="btn-primary inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium"
             >
               <Bot className="h-3.5 w-3.5" />
-              {runningAgent ? 'Đang phân tích...' : 'Chạy Agent'}
+              {runningAgent ? 'Analyzing...' : 'Run Agent'}
             </button>
           </div>
         )}
@@ -251,7 +251,7 @@ export function ReviewAgentPanel({
           <div className="custom-scroll overflow-y-auto p-3 space-y-2">
             {filteredComments.length === 0 ? (
               <p className="py-6 text-center text-xs text-muted">
-                Chưa có bình luận nào.
+                No review comments yet.
               </p>
             ) : (
               filteredComments.map((c) => (
@@ -271,7 +271,7 @@ export function ReviewAgentPanel({
                           color: c.side === 'A' ? 'var(--side-a)' : 'var(--side-b)',
                         }}
                       >
-                        Bên {c.side}
+                        Side {c.side}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] ${SEVERITY_BADGE[c.severity]}`}
@@ -302,12 +302,12 @@ export function ReviewAgentPanel({
                         className="btn-ghost inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px]"
                       >
                         <CheckCircle2 className="h-3 w-3" />
-                        {c.status === 'resolved' ? 'Đã xong' : 'Resolve'}
+                        {c.status === 'resolved' ? 'Resolved' : 'Resolve'}
                       </button>
                       <button
                         type="button"
                         onClick={() => void onDeleteComment(c.id)}
-                        aria-label="Xóa bình luận"
+                        aria-label="Delete comment"
                         className="btn-ghost rounded p-1 hover:text-rose-400"
                       >
                         <Trash2 className="h-3 w-3" />
@@ -338,7 +338,7 @@ export function ReviewAgentPanel({
                           [c.id]: e.target.value,
                         }))
                       }
-                      placeholder="Phản hồi..."
+                      placeholder="Write a reply..."
                       className="field-input flex-1 px-2 py-1 text-[11px]"
                     />
                     <button
@@ -351,7 +351,7 @@ export function ReviewAgentPanel({
                       }}
                       className="btn-secondary rounded px-2 py-1 text-[11px]"
                     >
-                      Gửi
+                      Reply
                     </button>
                   </div>
                 </div>
@@ -363,23 +363,23 @@ export function ReviewAgentPanel({
             onSubmit={handleSubmitComment}
             className="surface-elevated flex flex-col gap-2 p-3 text-xs"
           >
-            <div className="font-medium text-primary">Thêm Comment Review</div>
+            <div className="font-medium text-primary">Add Review Comment</div>
             <div className="grid grid-cols-2 gap-1.5">
               <select
                 value={cmtSide}
                 onChange={(e) => setCmtSide(e.target.value as Side)}
-                aria-label="Chọn bên gắn bình luận"
+                aria-label="Select comment side"
                 className="field-input px-2 py-1 text-xs"
               >
-                <option value="A">Bên A (Cũ)</option>
-                <option value="B">Bên B (Mới)</option>
+                <option value="A">Side A (Legacy)</option>
+                <option value="B">Side B (Target)</option>
               </select>
               <select
                 value={cmtSeverity}
                 onChange={(e) =>
                   setCmtSeverity(e.target.value as ReviewComment['severity'])
                 }
-                aria-label="Mức độ"
+                aria-label="Severity"
                 className="field-input px-2 py-1 text-xs"
               >
                 <option value="info">Info</option>
@@ -392,11 +392,11 @@ export function ReviewAgentPanel({
               type="text"
               value={cmtAuthor}
               onChange={(e) => setCmtAuthor(e.target.value)}
-              placeholder="Tên người review"
+              placeholder="Reviewer name"
               className="field-input px-2 py-1 text-xs"
             />
             <div className="surface-panel truncate rounded border border-hairline px-2 py-1 font-mono text-[10px] text-muted">
-              {(cmtSide === 'A' ? fileAPath : fileBPath) || '(chọn file)'}
+              {(cmtSide === 'A' ? fileAPath : fileBPath) || '(select a file)'}
               {cmtSide === 'A' && defaultLineA
                 ? ` · L${defaultLineA[0]}-${defaultLineA[1]}`
                 : cmtSide === 'B' && defaultLineB
@@ -407,7 +407,7 @@ export function ReviewAgentPanel({
               rows={2}
               value={cmtBody}
               onChange={(e) => setCmtBody(e.target.value)}
-              placeholder="Nhập ghi chú đối chiếu..."
+              placeholder="Enter review note..."
               className="field-input flex-1 resize-none p-2 text-xs"
             />
             <button
@@ -415,7 +415,7 @@ export function ReviewAgentPanel({
               className="btn-primary inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium"
             >
               <Send className="h-3.5 w-3.5" />
-              Gửi bình luận
+              Post Comment
             </button>
           </form>
         </div>
@@ -427,22 +427,22 @@ export function ReviewAgentPanel({
               htmlFor="agent-compare-description"
               className="mb-1 block text-[11px] font-medium text-secondary"
             >
-              Mô tả nội dung cần đối chiếu giữa A & B (AI Agent sẽ kiểm tra theo mô tả này):
+              Comparison criteria for AI Agent evaluation (A ↔ B):
             </label>
             <input
               id="agent-compare-description"
               type="text"
               value={comparisonDescription}
               onChange={(e) => onComparisonDescriptionChange(e.target.value)}
-              placeholder="VD: Kiểm tra mã FLASH50, công thức VAT, xử lý lỗi 404/409 và transaction rollback..."
+              placeholder="e.g. Check FLASH50 coupon parity, VAT formula, HTTP 404/409 handling, and transaction rollback..."
               className="field-input w-full px-2.5 py-1.5 text-xs"
             />
           </div>
 
           {!activeReport ? (
             <div className="py-6 text-center text-xs text-muted">
-              Chưa có báo cáo từ AI Agent. Nhập mô tả (nếu cần) rồi nhấn{' '}
-              <strong className="text-primary">Chạy Agent</strong> để phân tích cặp A ↔ B.
+              No AI Agent report yet. Optionally enter criteria above and click{' '}
+              <strong className="text-primary">Run Agent</strong> to evaluate A ↔ B.
             </div>
           ) : (
             <div className="space-y-3">
@@ -459,7 +459,7 @@ export function ReviewAgentPanel({
                   </div>
                   {activeReport.comparisonDescription && (
                     <div className="mt-1 rounded bg-indigo-500/10 px-2 py-1 text-[11px] text-indigo-300">
-                      <span className="font-semibold">Tiêu chí so sánh: </span>
+                      <span className="font-semibold">Criteria: </span>
                       {activeReport.comparisonDescription}
                     </div>
                   )}
@@ -469,7 +469,7 @@ export function ReviewAgentPanel({
                 </div>
                 <div className="surface-panel rounded-lg border border-hairline px-3 py-1.5 text-right">
                   <div className="text-[10px] uppercase tracking-wider text-muted">
-                    Tương đương
+                    Equivalence
                   </div>
                   <div
                     className={`font-mono text-base font-bold tabular-nums ${
@@ -492,7 +492,7 @@ export function ReviewAgentPanel({
                     style={{ color: 'var(--side-a)' }}
                   >
                     <AlertCircle className="h-3.5 w-3.5" />
-                    Nhận xét Bên A ({activeReport.findingsA.length})
+                    Side A Findings ({activeReport.findingsA.length})
                   </div>
                   <div className="space-y-2">
                     {activeReport.findingsA.map((f) => (
@@ -522,7 +522,7 @@ export function ReviewAgentPanel({
                     style={{ color: 'var(--side-b)' }}
                   >
                     <ShieldAlert className="h-3.5 w-3.5" />
-                    Nhận xét Bên B ({activeReport.findingsB.length})
+                    Side B Findings ({activeReport.findingsB.length})
                   </div>
                   <div className="space-y-2">
                     {activeReport.findingsB.map((f) => (

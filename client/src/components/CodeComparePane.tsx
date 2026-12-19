@@ -72,9 +72,9 @@ const SYMBOL_KIND_META: Record<
   SymbolKind,
   { label: string; shortTag: string; colorHex: string }
 > = {
-  method: { label: 'Phương thức', shortTag: 'fn', colorHex: '#a78bfa' },
+  method: { label: 'Method', shortTag: 'fn', colorHex: '#a78bfa' },
   object: { label: 'Object / DTO', shortTag: 'obj', colorHex: '#7dd3fc' },
-  variable: { label: 'Biến', shortTag: 'var', colorHex: '#6ee7b7' },
+  variable: { label: 'Variable', shortTag: 'var', colorHex: '#6ee7b7' },
 };
 
 export function CodeComparePane({
@@ -353,7 +353,7 @@ export function CodeComparePane({
           inlineClassName: isActive ? 'sym-tok-active' : `sym-tok-${sym.kind}`,
           hoverMessage: [
             { value: `**[${meta.label}]** ${sym.label}` },
-            { value: `Đích bên B: ${targetSummary}` },
+            { value: `Target in B: ${targetSummary}` },
             ...(sym.note ? [{ value: sym.note }] : []),
           ],
         },
@@ -419,7 +419,7 @@ export function CodeComparePane({
             hoverMessage: [
               { value: `**[${meta.label}]** ${sym.label}` },
               {
-                value: `Nguồn bên A: \`${sym.sourceA.path.split('/').pop()}:${sym.sourceA.line}\` (**${sym.sourceA.identifier}**)`,
+                value: `Source in A: \`${sym.sourceA.path.split('/').pop()}:${sym.sourceA.line}\` (**${sym.sourceA.identifier}**)`,
               },
               ...(tgt.note || sym.note ? [{ value: tgt.note || sym.note || '' }] : []),
             ],
@@ -696,16 +696,16 @@ export function CodeComparePane({
             type="button"
             onClick={onCloseCompare}
             className="btn-secondary inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium"
-            title="Đóng so sánh file và quay lại kiến trúc thư mục"
+            title="Close file comparison and return to Folder Architecture"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Kiến trúc thư mục
+            Architecture
           </button>
           <span className="h-4 w-px shrink-0 bg-[var(--border-hairline)]" />
           <button
             type="button"
             onClick={onToggleTreeA}
-            title={showTreeA ? 'Ẩn cây thư mục A' : 'Hiện cây thư mục A'}
+            title={showTreeA ? 'Hide Tree A' : 'Show Tree A'}
             className={`btn-ghost shrink-0 rounded-md p-1.5 ${showTreeA ? 'text-primary' : 'text-muted'}`}
           >
             <PanelLeft className="h-3.5 w-3.5" />
@@ -722,7 +722,7 @@ export function CodeComparePane({
                 </span>
               </span>
             ) : (
-              'Click vào phương thức, object hoặc biến được bôi màu để đối chiếu A ↔ B'
+              'Click a highlighted method, object, or variable to sync A ↔ B'
             )}
           </span>
         </div>
@@ -731,7 +731,7 @@ export function CodeComparePane({
           <button
             type="button"
             onClick={() => setWordWrapEnabled((v) => !v)}
-            title={wordWrapEnabled ? 'Đang tự xuống dòng vừa khung (Click để tắt)' : 'Bật tự xuống dòng vừa khung'}
+            title={wordWrapEnabled ? 'Word wrap enabled (click to disable)' : 'Enable word wrap'}
             className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition ${
               wordWrapEnabled ? 'btn-secondary text-primary' : 'btn-ghost text-muted'
             }`}
@@ -742,7 +742,7 @@ export function CodeComparePane({
           <button
             type="button"
             onClick={() => setSyncScrollEnabled((v) => !v)}
-            title={syncScrollEnabled ? 'Đang đồng bộ cuộn A ↔ B (Click để tắt)' : 'Bật đồng bộ cuộn A ↔ B'}
+            title={syncScrollEnabled ? 'Scroll sync enabled (click to disable)' : 'Enable scroll sync A ↔ B'}
             className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition ${
               syncScrollEnabled ? 'btn-secondary text-primary' : 'btn-ghost text-muted'
             }`}
@@ -752,7 +752,7 @@ export function CodeComparePane({
             ) : (
               <LockOpen className="h-3 w-3" />
             )}
-            <span className="hidden xl:inline">Đồng bộ cuộn</span>
+            <span className="hidden xl:inline">Sync Scroll</span>
           </button>
           <button
             type="button"
@@ -760,7 +760,7 @@ export function CodeComparePane({
             className="btn-secondary inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium"
           >
             <Plus className="h-3.5 w-3.5" />
-            Tạo Mapping
+            New Mapping
           </button>
           <button
             type="button"
@@ -768,12 +768,12 @@ export function CodeComparePane({
             className="btn-primary inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            AI Đánh giá
+            AI Review
           </button>
           <button
             type="button"
             onClick={onToggleTreeB}
-            title={showTreeB ? 'Ẩn cây thư mục B' : 'Hiện cây thư mục B'}
+            title={showTreeB ? 'Hide Tree B' : 'Show Tree B'}
             className={`btn-ghost shrink-0 rounded-md p-1.5 ${showTreeB ? 'text-primary' : 'text-muted'}`}
           >
             <PanelRight className="h-3.5 w-3.5" />
@@ -781,12 +781,12 @@ export function CodeComparePane({
         </div>
       </div>
 
-      {/* Shared Multi-Target Đích B Bar (Monochrome pills with subtle active border) */}
+      {/* Shared Multi-Target B Bar */}
       {activeMapping && activeMapping.targetsB.length > 1 && (
         <div className="surface-panel flex items-center gap-1.5 overflow-x-auto border-b border-hairline px-3 py-1.5">
           <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-muted">
             <Link2 className="h-3 w-3" />
-            Đích B ({activeMapping.targetsB.length}):
+            Targets B ({activeMapping.targetsB.length}):
           </span>
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
             {activeMapping.targetsB.map((t, idx) => {
@@ -823,7 +823,7 @@ export function CodeComparePane({
         <div className="surface-elevated border-b border-hairline px-3 py-1.5 text-[11px]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1">
-              <span className="mr-1 font-medium text-muted">Đối chiếu:</span>
+              <span className="mr-1 font-medium text-muted">Symbols:</span>
               <button
                 type="button"
                 onClick={() => setSymbolFilter('all')}
@@ -833,7 +833,7 @@ export function CodeComparePane({
                     : 'text-secondary hover:text-primary'
                 }`}
               >
-                Tất cả ({symbolCountsByKind.all})
+                All ({symbolCountsByKind.all})
               </button>
               <button
                 type="button"
@@ -845,7 +845,7 @@ export function CodeComparePane({
                 }`}
               >
                 <FunctionSquare className="h-3 w-3 text-muted" />
-                Phương thức ({symbolCountsByKind.method})
+                Methods ({symbolCountsByKind.method})
               </button>
               <button
                 type="button"
@@ -857,7 +857,7 @@ export function CodeComparePane({
                 }`}
               >
                 <Box className="h-3 w-3 text-muted" />
-                Object ({symbolCountsByKind.object})
+                Objects ({symbolCountsByKind.object})
               </button>
               <button
                 type="button"
@@ -869,7 +869,7 @@ export function CodeComparePane({
                 }`}
               >
                 <Variable className="h-3 w-3 text-muted" />
-                Biến ({symbolCountsByKind.variable})
+                Variables ({symbolCountsByKind.variable})
               </button>
             </div>
 
@@ -880,7 +880,7 @@ export function CodeComparePane({
                   checked={onlyCurrentTargetB}
                   onChange={(e) => setOnlyCurrentTargetB(e.target.checked)}
                 />
-                Chỉ lọc theo{' '}
+                Filter by{' '}
                 <span className="font-mono text-primary">
                   {fileB.path.split('/').pop()}
                 </span>
@@ -982,10 +982,10 @@ export function CodeComparePane({
                   color: 'var(--side-a)',
                 }}
               >
-                A · Cũ
+                A · Legacy
               </span>
               <span className="truncate font-mono text-xs text-primary" title={fileA?.path}>
-                {fileA ? fileA.path : 'Chưa mở file'}
+                {fileA ? fileA.path : 'No file selected'}
               </span>
               {selectionA && fileA?.path === selectionA.path && (
                 <span className="surface-subtle shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">
@@ -1023,7 +1023,7 @@ export function CodeComparePane({
             ) : (
               <div className="flex h-full flex-col items-center justify-center p-6 text-center text-xs text-muted">
                 <Code2 className="mb-2 h-6 w-6 opacity-40" />
-                <p>Chọn file ở cây kiến trúc A để xem mã nguồn cũ.</p>
+                <p>Select a file from Tree A to inspect legacy source code.</p>
               </div>
             )}
           </div>
@@ -1040,10 +1040,10 @@ export function CodeComparePane({
                   color: 'var(--side-b)',
                 }}
               >
-                B · Mới
+                B · Target
               </span>
               <span className="truncate font-mono text-xs text-primary" title={fileB?.path}>
-                {fileB ? fileB.path : 'Chưa mở file'}
+                {fileB ? fileB.path : 'No file selected'}
               </span>
               {selectionB && fileB?.path === selectionB.path && (
                 <span className="surface-subtle shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">
@@ -1081,7 +1081,7 @@ export function CodeComparePane({
             ) : (
               <div className="flex h-full flex-col items-center justify-center p-6 text-center text-xs text-muted">
                 <Link2 className="mb-2 h-6 w-6 opacity-40" />
-                <p>Chọn mục bên A để tự động mở file liên quan bên B.</p>
+                <p>Select an item in A to automatically open its linked target in B.</p>
               </div>
             )}
           </div>

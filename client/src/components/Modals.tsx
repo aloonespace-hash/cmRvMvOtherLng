@@ -69,8 +69,8 @@ export function CreateMappingModal({
   const [endB, setEndB] = useState('');
   const [steps, setSteps] = useState<Omit<FlowStep, 'id' | 'order'>[]>([
     {
-      title: 'Chuyển đổi luồng xử lý',
-      description: 'Mô tả cách logic bên A được tổ chức lại sang kiến trúc B.',
+      title: 'Transform Execution Flow',
+      description: 'Describe how legacy logic from A is restructured into Architecture B.',
       transformationType: 'rewrite',
       fromLabel: '',
       toLabel: '',
@@ -109,7 +109,7 @@ export function CreateMappingModal({
           color,
           notificationMessage:
             notificationMessage.trim() ||
-            `Mục ${pathA} bên A được ánh xạ sang ${pathB} bên B.`,
+            `${pathA} in A maps to ${pathB} in B.`,
           sourcesA: [
             {
               path: pathA.trim(),
@@ -157,20 +157,20 @@ export function CreateMappingModal({
     <ModalDialog
       open={open}
       onClose={onClose}
-      title="Tạo Liên kết & Highlight A → B"
-      subtitle="Gắn màu highlight cho thư mục, file hoặc khối dòng code và khai báo flow dẫn chứng."
+      title="Create Architecture Mapping A → B"
+      subtitle="Link folders, files, or code ranges across A and B, define flow proof steps, and send directly to the AI Agent."
     >
       <form onSubmit={handleSave} className="space-y-3.5 text-xs">
         <div>
           <label className="mb-1 block font-medium text-secondary">
-            Tiêu đề Mapping *
+            Mapping Title *
           </label>
           <input
             required
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="VD: Chuyển hàm hủy đơn OrderController::cancelOrder → OrderService.CancelOrder"
+            placeholder="e.g. Cancel Order Flow (OrderController::cancelOrder → OrderService.CancelOrder)"
             className="field-input w-full px-3 py-2"
           />
         </div>
@@ -178,37 +178,37 @@ export function CreateMappingModal({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
             <label className="mb-1 block font-medium text-secondary">
-              Cấp độ Highlight
+              Highlight Level
             </label>
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value as MappingLevel)}
               className="field-input w-full px-2.5 py-2"
             >
-              <option value="code">Khối Code (Line range)</option>
-              <option value="file">Cấp File</option>
-              <option value="folder">Cấp Thư mục</option>
+              <option value="code">Code Block (Line range)</option>
+              <option value="file">File Level</option>
+              <option value="folder">Folder Level</option>
             </select>
           </div>
           <div>
             <label className="mb-1 block font-medium text-secondary">
-              Trạng thái
+              Status
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as MappingStatus)}
               className="field-input w-full px-2.5 py-2"
             >
-              <option value="mapped">Đã chuyển đổi</option>
-              <option value="partial">Chuyển đổi 1 phần</option>
-              <option value="review_needed">Cần Review</option>
-              <option value="deprecated">Đã loại bỏ</option>
-              <option value="new">Mới hoàn toàn</option>
+              <option value="mapped">Mapped</option>
+              <option value="partial">Partial</option>
+              <option value="review_needed">Needs Review</option>
+              <option value="deprecated">Deprecated</option>
+              <option value="new">New</option>
             </select>
           </div>
           <div>
             <label className="mb-1 block font-medium text-secondary">
-              Màu Highlight
+              Highlight Color
             </label>
             <div className="flex flex-wrap gap-1.5 pt-1.5">
               {(Object.keys(HIGHLIGHT_COLORS) as HighlightColorId[]).map((cid) => (
@@ -232,7 +232,7 @@ export function CreateMappingModal({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="surface-elevated space-y-2 rounded-lg border border-hairline p-3">
             <div className="font-semibold" style={{ color: 'var(--side-a)' }}>
-              Nguồn bên A (Cũ) *
+              Source in A (Legacy) *
             </div>
             <input
               required
@@ -248,7 +248,7 @@ export function CreateMappingModal({
                   min={1}
                   value={startA}
                   onChange={(e) => setStartA(e.target.value)}
-                  placeholder="Từ dòng"
+                  placeholder="Start line"
                   className="field-input px-2 py-1"
                 />
                 <input
@@ -256,7 +256,7 @@ export function CreateMappingModal({
                   min={1}
                   value={endA}
                   onChange={(e) => setEndA(e.target.value)}
-                  placeholder="Đến dòng"
+                  placeholder="End line"
                   className="field-input px-2 py-1"
                 />
               </div>
@@ -265,8 +265,8 @@ export function CreateMappingModal({
 
           <div className="surface-elevated space-y-2 rounded-lg border border-hairline p-3">
             <div className="font-semibold" style={{ color: 'var(--side-b)' }}>
-              Đích bên B (Mới) *{' '}
-              <span className="font-normal text-muted">(phẩy nếu 1→N)</span>
+              Target(s) in B (New) *{' '}
+              <span className="font-normal text-muted">(comma-separated for 1→N)</span>
             </div>
             <input
               required
@@ -282,7 +282,7 @@ export function CreateMappingModal({
                   min={1}
                   value={startB}
                   onChange={(e) => setStartB(e.target.value)}
-                  placeholder="Từ dòng"
+                  placeholder="Start line (first file)"
                   className="field-input px-2 py-1"
                 />
                 <input
@@ -290,7 +290,7 @@ export function CreateMappingModal({
                   min={1}
                   value={endB}
                   onChange={(e) => setEndB(e.target.value)}
-                  placeholder="Đến dòng"
+                  placeholder="End line"
                   className="field-input px-2 py-1"
                 />
               </div>
@@ -300,19 +300,19 @@ export function CreateMappingModal({
 
         <div>
           <label className="mb-1 block font-medium text-secondary">
-            Thông báo khi chọn A → B
+            Link Notification Note (A → B)
           </label>
           <input
             value={notificationMessage}
             onChange={(e) => setNotificationMessage(e.target.value)}
-            placeholder="VD: Logic này đã được tách sang Go Service + Handler..."
+            placeholder="e.g. Extracted into Go HTTP Handler + Domain Service..."
             className="field-input w-full px-3 py-2"
           />
         </div>
 
         <div>
           <label className="mb-1 block font-medium text-secondary">
-            Tóm tắt kiến trúc
+            Architectural Summary
           </label>
           <textarea
             rows={2}
@@ -325,7 +325,7 @@ export function CreateMappingModal({
         <div className="surface-elevated space-y-2 rounded-lg border border-hairline p-3">
           <div className="flex items-center justify-between">
             <span className="font-semibold text-primary">
-              Các bước Flow dẫn chứng (A → B)
+              Migration Flow Proof Steps (A → B)
             </span>
             <button
               type="button"
@@ -343,7 +343,7 @@ export function CreateMappingModal({
               }
               className="btn-secondary inline-flex items-center gap-1 rounded px-2 py-1 text-[11px]"
             >
-              <Plus className="h-3 w-3" /> Thêm bước
+              <Plus className="h-3 w-3" /> Add Step
             </button>
           </div>
           {steps.map((st, idx) => (
@@ -360,7 +360,7 @@ export function CreateMappingModal({
                     )
                   )
                 }
-                placeholder={`Bước ${idx + 1}: Tiêu đề biến đổi`}
+                placeholder={`Step ${idx + 1}: Transformation title`}
                 className="field-input px-2 py-1"
               />
               <div className="flex gap-1.5">
@@ -381,12 +381,12 @@ export function CreateMappingModal({
                   }
                   className="field-input flex-1 px-2 py-1"
                 >
-                  <option value="split">Phân tách (Split 1→N)</option>
-                  <option value="extract_layer">Tách tầng (Extract Layer)</option>
-                  <option value="pattern_shift">Đổi mẫu (Pattern Shift)</option>
-                  <option value="rewrite">Viết lại ngôn ngữ</option>
-                  <option value="merge">Gộp (Merge N→1)</option>
-                  <option value="deprecate">Loại bỏ</option>
+                  <option value="split">Split (1 → N)</option>
+                  <option value="extract_layer">Extract Layer</option>
+                  <option value="pattern_shift">Pattern Shift</option>
+                  <option value="rewrite">Language Rewrite</option>
+                  <option value="merge">Merge (N → 1)</option>
+                  <option value="deprecate">Deprecate</option>
                 </select>
                 {steps.length > 1 && (
                   <button
@@ -409,7 +409,7 @@ export function CreateMappingModal({
                     )
                   )
                 }
-                placeholder="Giải thích chi tiết cách chuyển đổi..."
+                placeholder="Explain how logic transforms from A to B..."
                 className="field-input sm:col-span-2 px-2 py-1"
               />
             </div>
@@ -420,8 +420,8 @@ export function CreateMappingModal({
         <div className="surface-elevated space-y-2.5 rounded-lg border border-hairline p-3">
           <label className="flex cursor-pointer items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
-              <Bot className="h-3.5 w-3.5 text-violet-400" />
-              Gửi Mapping này cho AI Agent đánh giá & trả báo cáo ngay
+              <Bot className="h-3.5 w-3.5 text-secondary" />
+              Send this Mapping to AI Agent for immediate evaluation
             </span>
             <input
               type="checkbox"
@@ -435,7 +435,7 @@ export function CreateMappingModal({
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-[11px] text-secondary">
-                    Trọng tâm Agent đánh giá
+                    Review Focus
                   </label>
                   <select
                     value={agentFocus}
@@ -450,10 +450,10 @@ export function CreateMappingModal({
                     }
                     className="field-input w-full px-2 py-1.5 text-xs"
                   >
-                    <option value="full">Đánh giá toàn diện (Logic + Bảo mật + Kiến trúc)</option>
-                    <option value="logic">Tương đương Logic & Edge-case</option>
-                    <option value="security">Bảo mật & Xử lý lỗi</option>
-                    <option value="architecture">Kiến trúc & Clean Code</option>
+                    <option value="full">Full Audit (Logic + Security + Architecture)</option>
+                    <option value="logic">Logic Parity & Edge Cases</option>
+                    <option value="security">Security & Error Handling</option>
+                    <option value="architecture">Architecture & Clean Code</option>
                   </select>
                 </div>
                 <div className="flex items-end pb-1">
@@ -463,14 +463,14 @@ export function CreateMappingModal({
                       checked={publishAsComments}
                       onChange={(e) => setPublishAsComments(e.target.checked)}
                     />
-                    Tự động gắn kết quả thành Comment vào A & B
+                    Auto-attach findings as comments on A & B
                   </label>
                 </div>
               </div>
               <input
                 value={agentDescription}
                 onChange={(e) => setAgentDescription(e.target.value)}
-                placeholder="Câu hỏi / yêu cầu kiểm tra gửi Agent (VD: Kiểm tra giúp công thức chiết khấu và mã lỗi HTTP có khớp không...)"
+                placeholder="Specific question or criteria for the AI Agent (e.g. Check discount formula and HTTP status parity)..."
                 className="field-input w-full px-2.5 py-1.5 text-xs"
               />
             </div>
@@ -483,7 +483,7 @@ export function CreateMappingModal({
             onClick={onClose}
             className="btn-secondary rounded-md px-3 py-1.5 font-medium"
           >
-            Hủy
+            Cancel
           </button>
           <button
             type="submit"
@@ -493,11 +493,11 @@ export function CreateMappingModal({
             {sendToAgent && <Sparkles className="h-3.5 w-3.5" />}
             {saving
               ? sendToAgent
-                ? 'Đang lưu & gửi Agent đánh giá...'
-                : 'Đang lưu...'
+                ? 'Saving & running AI Agent...'
+                : 'Saving...'
               : sendToAgent
-                ? 'Lưu & Gửi Agent đánh giá'
-                : 'Lưu Mapping'}
+                ? 'Save & Send to Agent'
+                : 'Save Mapping'}
           </button>
         </div>
       </form>
@@ -527,7 +527,6 @@ export function NewProjectModal({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Inline local directory picker state (works for both Side A and Side B)
   const [browsingFor, setBrowsingFor] = useState<Side | null>(null);
   const [browseData, setBrowseData] = useState<DirectoryBrowseResult | null>(null);
   const [loadingBrowse, setLoadingBrowse] = useState(false);
@@ -539,7 +538,7 @@ export function NewProjectModal({
       const res = await api.browseDirectories(dirPath);
       setBrowseData(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể đọc thư mục');
+      setError(err instanceof Error ? err.message : 'Unable to read directory');
     } finally {
       setLoadingBrowse(false);
     }
@@ -557,8 +556,8 @@ export function NewProjectModal({
     try {
       const res = await api.pickNativeFolder(
         side === 'A'
-          ? 'Chọn thư mục Kiến trúc A (Cũ)'
-          : 'Chọn thư mục Kiến trúc B (Mới)'
+          ? 'Select Architecture A (Legacy) Directory'
+          : 'Select Architecture B (Modern) Directory'
       );
       if (res.path) {
         if (side === 'A') setSideAPath(res.path);
@@ -568,7 +567,7 @@ export function NewProjectModal({
       setError(
         err instanceof Error
           ? err.message
-          : 'Không thể mở hộp thoại OS, hãy dùng nút Chọn vị trí bên cạnh.'
+          : 'Could not open native OS picker; use Browse instead.'
       );
     } finally {
       setPickingOsFor(null);
@@ -599,7 +598,7 @@ export function NewProjectModal({
       setBrowsingFor(null);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể tạo dự án');
+      setError(err instanceof Error ? err.message : 'Failed to create workspace');
     } finally {
       setSaving(false);
     }
@@ -612,8 +611,8 @@ export function NewProjectModal({
         setBrowsingFor(null);
         onClose();
       }}
-      title="Mở cặp thư mục Local mới (A ↔ B)"
-      subtitle="Chọn trực tiếp vị trí 2 thư mục trên máy của bạn. Nếu có sẵn .git, công cụ Git & chọn branch sẽ tự kích hoạt."
+      title="Open Local Folder Pair (A ↔ B)"
+      subtitle="Select two local directories on your machine. Git tools and branch switching activate automatically when .git is present."
     >
       <form onSubmit={handleSubmit} className="space-y-3 text-xs">
         {error && (
@@ -624,23 +623,25 @@ export function NewProjectModal({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block font-medium text-secondary">
-              Tên dự án *
+              Project Name *
             </label>
             <input
               required
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="VD: Core Billing Java → Go Migration"
+              placeholder="e.g. Core Billing Java → Go Migration"
               className="field-input w-full px-3 py-1.5"
             />
           </div>
           <div>
-            <label className="mb-1 block font-medium text-secondary">Mô tả</label>
+            <label className="mb-1 block font-medium text-secondary">
+              Description
+            </label>
             <input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Phạm vi chuyển đổi..."
+              placeholder="Migration scope..."
               className="field-input w-full px-3 py-1.5"
             />
           </div>
@@ -650,7 +651,7 @@ export function NewProjectModal({
           <div className="surface-elevated space-y-2 rounded-lg border border-hairline p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold" style={{ color: 'var(--side-a)' }}>
-                Kiến trúc A (Cũ)
+                Architecture A (Legacy)
               </span>
               <div className="flex items-center gap-1">
                 <button
@@ -659,13 +660,13 @@ export function NewProjectModal({
                   className="btn-secondary inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px]"
                 >
                   <FolderOpen className="h-3 w-3" />
-                  Chọn vị trí
+                  Browse
                 </button>
                 <button
                   type="button"
                   disabled={pickingOsFor !== null}
                   onClick={() => void handleNativeOsPick('A')}
-                  title="Mở hộp thoại chọn thư mục Windows"
+                  title="Open native OS folder picker"
                   className="btn-ghost rounded px-1.5 py-0.5 text-[10px]"
                 >
                   {pickingOsFor === 'A' ? '...' : 'OS'}
@@ -676,13 +677,13 @@ export function NewProjectModal({
               <input
                 value={sideALabel}
                 onChange={(e) => setSideALabel(e.target.value)}
-                placeholder="Nhãn A"
+                placeholder="Label A"
                 className="field-input w-full px-2 py-1.5"
               />
               <input
                 value={sideALanguage}
                 onChange={(e) => setSideALanguage(e.target.value)}
-                placeholder="Ngôn ngữ (PHP, Java...)"
+                placeholder="Language (PHP, Java...)"
                 className="field-input w-full px-2 py-1.5"
               />
             </div>
@@ -690,7 +691,7 @@ export function NewProjectModal({
               required
               value={sideAPath}
               onChange={(e) => setSideAPath(e.target.value)}
-              placeholder="Đường dẫn thư mục A (bấm Chọn vị trí hoặc dán đường dẫn)"
+              placeholder="Absolute path to Directory A"
               className="field-input w-full px-2.5 py-1.5 font-mono text-[11px]"
             />
           </div>
@@ -698,7 +699,7 @@ export function NewProjectModal({
           <div className="surface-elevated space-y-2 rounded-lg border border-hairline p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold" style={{ color: 'var(--side-b)' }}>
-                Kiến trúc B (Mới)
+                Architecture B (Modern)
               </span>
               <div className="flex items-center gap-1">
                 <button
@@ -707,13 +708,13 @@ export function NewProjectModal({
                   className="btn-secondary inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px]"
                 >
                   <FolderOpen className="h-3 w-3" />
-                  Chọn vị trí
+                  Browse
                 </button>
                 <button
                   type="button"
                   disabled={pickingOsFor !== null}
                   onClick={() => void handleNativeOsPick('B')}
-                  title="Mở hộp thoại chọn thư mục Windows"
+                  title="Open native OS folder picker"
                   className="btn-ghost rounded px-1.5 py-0.5 text-[10px]"
                 >
                   {pickingOsFor === 'B' ? '...' : 'OS'}
@@ -724,13 +725,13 @@ export function NewProjectModal({
               <input
                 value={sideBLabel}
                 onChange={(e) => setSideBLabel(e.target.value)}
-                placeholder="Nhãn B"
+                placeholder="Label B"
                 className="field-input w-full px-2 py-1.5"
               />
               <input
                 value={sideBLanguage}
                 onChange={(e) => setSideBLanguage(e.target.value)}
-                placeholder="Ngôn ngữ (Go, TS...)"
+                placeholder="Language (Go, TS...)"
                 className="field-input w-full px-2 py-1.5"
               />
             </div>
@@ -738,20 +739,20 @@ export function NewProjectModal({
               required
               value={sideBPath}
               onChange={(e) => setSideBPath(e.target.value)}
-              placeholder="Đường dẫn thư mục B (bấm Chọn vị trí hoặc dán đường dẫn)"
+              placeholder="Absolute path to Directory B"
               className="field-input w-full px-2.5 py-1.5 font-mono text-[11px]"
             />
           </div>
         </div>
 
-        {/* Inline Local Directory Location Picker */}
+        {/* Inline Local Directory Browser */}
         {browsingFor && (
           <div className="surface-editor rounded-lg border border-[var(--border-strong)] p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <HardDrive className="h-3.5 w-3.5 text-secondary" />
                 <span className="font-semibold text-primary">
-                  Chọn vị trí thư mục cho Bên {browsingFor}
+                  Select Location for Side {browsingFor}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -762,7 +763,7 @@ export function NewProjectModal({
                     className="btn-primary inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium"
                   >
                     <Check className="h-3 w-3" />
-                    Chọn thư mục này
+                    Select this folder
                   </button>
                 )}
                 <button
@@ -770,14 +771,13 @@ export function NewProjectModal({
                   onClick={() => setBrowsingFor(null)}
                   className="btn-ghost rounded px-2 py-1 text-[11px]"
                 >
-                  Đóng
+                  Close
                 </button>
               </div>
             </div>
 
             {browseData && (
               <>
-                {/* Quick Drive / Shortcut Pills */}
                 <div className="flex flex-wrap items-center gap-1">
                   {browseData.quickPaths.map((q) => (
                     <button
@@ -791,7 +791,6 @@ export function NewProjectModal({
                   ))}
                 </div>
 
-                {/* Current path + Go Up button */}
                 <div className="surface-panel flex items-center gap-2 rounded border border-hairline px-2 py-1">
                   <button
                     type="button"
@@ -800,25 +799,24 @@ export function NewProjectModal({
                       browseData.parentPath && void loadDirectory(browseData.parentPath)
                     }
                     className="btn-ghost inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] disabled:opacity-40"
-                    title="Lên thư mục cha"
+                    title="Go up to parent directory"
                   >
                     <ArrowUp className="h-3 w-3" />
-                    Lên
+                    Up
                   </button>
                   <span className="truncate font-mono text-[11px] text-primary">
                     {browseData.currentPath}
                   </span>
                 </div>
 
-                {/* Subdirectories list */}
                 <div className="custom-scroll max-h-44 space-y-1 overflow-y-auto pr-1">
                   {loadingBrowse ? (
                     <div className="py-4 text-center text-[11px] text-muted">
-                      Đang tải danh sách thư mục...
+                      Loading directories...
                     </div>
                   ) : browseData.entries.length === 0 ? (
                     <div className="py-4 text-center text-[11px] text-muted">
-                      Không có thư mục con. Bấm &ldquo;Chọn thư mục này&rdquo; ở trên để chọn vị trí hiện tại.
+                      No subdirectories. Click &ldquo;Select this folder&rdquo; above to use this location.
                     </div>
                   ) : (
                     browseData.entries.map((entry) => (
@@ -851,7 +849,7 @@ export function NewProjectModal({
                           onClick={() => confirmInlineDirectory(entry.path)}
                           className="btn-secondary shrink-0 rounded px-2 py-0.5 text-[10px] font-medium"
                         >
-                          Chọn
+                          Select
                         </button>
                       </div>
                     ))
@@ -871,14 +869,14 @@ export function NewProjectModal({
             }}
             className="btn-secondary rounded-md px-3 py-1.5 font-medium"
           >
-            Hủy
+            Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
             className="btn-primary rounded-md px-4 py-1.5 font-medium"
           >
-            {saving ? 'Đang kết nối...' : 'Tạo Workspace'}
+            {saving ? 'Connecting...' : 'Create Workspace'}
           </button>
         </div>
       </form>
@@ -942,18 +940,18 @@ export function AISettingsModal({
     <ModalDialog
       open={open}
       onClose={onClose}
-      title="Cấu hình AI Review Agent"
-      subtitle="Hỗ trợ Mock Smart Agent (chạy offline) hoặc kết nối trực tiếp Google Gemini / OpenAI."
+      title="AI Review Agent Settings"
+      subtitle="Run offline with the built-in Smart Mock Agent or connect Google Gemini / OpenAI via API Key."
     >
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
         <div>
           <label className="mb-1.5 block font-medium text-secondary">
-            Chế độ AI Agent
+            AI Agent Provider
           </label>
           <div className="grid grid-cols-3 gap-2">
             {(
               [
-                { id: 'mock', label: 'Mock Offline', desc: 'Heuristic tức thì' },
+                { id: 'mock', label: 'Mock Offline', desc: 'Instant heuristic' },
                 { id: 'gemini', label: 'Google Gemini', desc: 'Gemini API Key' },
                 { id: 'openai', label: 'OpenAI', desc: 'OpenAI API Key' },
               ] as const
@@ -981,7 +979,7 @@ export function AISettingsModal({
               Gemini API Key{' '}
               {settings?.hasGeminiKey && (
                 <span className="text-emerald-400">
-                  (Đã lưu — để trống nếu giữ nguyên)
+                  (Saved — leave blank to keep existing)
                 </span>
               )}
             </label>
@@ -1007,7 +1005,7 @@ export function AISettingsModal({
               OpenAI API Key{' '}
               {settings?.hasOpenaiKey && (
                 <span className="text-emerald-400">
-                  (Đã lưu — để trống nếu giữ nguyên)
+                  (Saved — leave blank to keep existing)
                 </span>
               )}
             </label>
@@ -1033,14 +1031,14 @@ export function AISettingsModal({
             onClick={onClose}
             className="btn-secondary rounded-md px-3 py-1.5 font-medium"
           >
-            Đóng
+            Close
           </button>
           <button
             type="submit"
             disabled={saving}
             className="btn-primary rounded-md px-4 py-1.5 font-medium"
           >
-            {saving ? 'Đang lưu...' : 'Lưu cấu hình'}
+            {saving ? 'Saving...' : 'Save Settings'}
           </button>
         </div>
       </form>

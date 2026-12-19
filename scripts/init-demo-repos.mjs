@@ -47,7 +47,7 @@ function initGitRepo(cwd, initialFiles, secondCommitFiles, uncommittedFiles = {}
 }
 
 const repoAInitial = {
-  'README.md': `# Legacy E-Commerce Backend (PHP 7.4 Monolith)\n\nKiến trúc MVC truyền thống (Repository A - Cũ).\nToàn bộ logic xác thực, nghiệp vụ đơn hàng và truy vấn SQL nằm tập trung trong Controllers và Models.\n`,
+  'README.md': `# Legacy E-Commerce Backend (PHP 7.4 Monolith)\n\nTraditional MVC architecture (Repository A — Legacy).\nAuthentication, order business logic, and SQL persistence live directly inside Controllers and Models.\n`,
   'config/database.php': `<?php
 // Legacy PDO singleton connection
 class Database {
@@ -294,7 +294,7 @@ class PriceHelper {
 };
 
 const repoBInitial = {
-  'README.md': `# Modern E-Commerce Service (Go 1.23 Clean Architecture)\n\nKiến trúc mới (Repository B - Mới) tách rõ lớp:\n- \`internal/handler\`: HTTP transport & validation\n- \`internal/middleware\`: Stateless JWT Auth & RBAC\n- \`internal/service\`: Domain orchestration & transaction boundaries\n- \`internal/repository\`: PostgreSQL / SQL persistence\n- \`internal/dto\`: Explicit request/response contracts\n- \`pkg/money\`: Integer-cents deterministic pricing calculator\n`,
+  'README.md': `# Modern E-Commerce Service (Go 1.23 Clean Architecture)\n\nTarget architecture (Repository B — Modern) with strict layer separation:\n- \`internal/handler\`: HTTP transport & validation\n- \`internal/middleware\`: Stateless JWT Auth & RBAC\n- \`internal/service\`: Domain orchestration & transaction boundaries\n- \`internal/repository\`: PostgreSQL / SQL persistence\n- \`internal/dto\`: Explicit request/response contracts\n- \`pkg/money\`: Integer-cents deterministic pricing calculator\n`,
   'cmd/server/main.go': `package main
 
 import (
