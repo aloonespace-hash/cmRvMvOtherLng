@@ -21,6 +21,12 @@
 
 </div>
 
+> [!NOTE]
+> **Experimental / Concept Project:** CrossLang Diff is an early-stage tool built to explore and validate ideas around cross-language migration review. Features, data schemas, and workflows are actively evolving and not yet production-hardened.
+
+> [!WARNING]
+> **AI (LLM) Code Privacy & Security:** No code-privacy controls, secret redaction, or data anonymization are implemented yet when using external LLM providers (**Google Gemini** / **OpenAI**). Enabling an external API sends snippets of your mapped source code directly to that provider. **Do not use external LLM providers with proprietary, confidential, or secret-containing codebases** — use the built-in **Offline Mock Agent** or non-sensitive repositories for testing.
+
 ---
 
 ## Why CrossLang Diff?
@@ -111,6 +117,7 @@ Open **`http://localhost:5173`** in your browser.
 
 Planned directions to grow CrossLang Diff further:
 
+- [ ] **Local LLM & Code Privacy Guard** — Support local models (Ollama / LM Studio) plus automatic secret redaction and PII/code sanitization before sending context to any LLM.
 - [ ] **AI Auto-Discover Mappings** — Scan Repo A and Repo B automatically to suggest initial folder, file, and symbol mappings without manual setup.
 - [ ] **Real Multi-Language AST Parsing (`web-tree-sitter`)** — Upgrade symbol extraction from regex to true AST parsing across PHP, Go, TypeScript, Java, Python, C#, and Rust.
 - [ ] **API Contract & Parity Runner** — Send the same test request to Legacy Server A and New Server B and diff HTTP status codes and JSON payloads side by side.
