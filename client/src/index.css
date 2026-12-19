@@ -1,0 +1,464 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+/* ==========================================================================
+   CrossLang Diff — Obsidian Graphite Studio Design System
+   Minimalist monochrome surfaces · Purposeful iconography · Tactile motion
+   ========================================================================== */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+
+  --bg-app: #09090b;
+  --bg-panel: #0f1014;
+  --bg-editor: #0b0c0f;
+  --bg-elevated: #15161c;
+  --bg-subtle: #1d1f27;
+  --bg-hover: rgba(255, 255, 255, 0.048);
+
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --btn-primary-bg: #f4f4f5;
+  --btn-primary-fg: #09090b;
+  --btn-primary-hover: #ffffff;
+
+  /* Understated desaturated side indicators — never loud neon */
+  --side-a: #d4a373;
+  --side-a-soft: rgba(212, 163, 115, 0.10);
+  --side-b: #6ee7b7;
+  --side-b-soft: rgba(110, 231, 183, 0.10);
+
+  --accent-focus: #a1a1aa;
+  --scrollbar-thumb: #363945;
+  --scrollbar-track: #0f1014;
+  accent-color: #a1a1aa;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-app: #f6f7f9;
+  --bg-panel: #ffffff;
+  --bg-editor: #fcfcfd;
+  --bg-elevated: #f8f9fb;
+  --bg-subtle: #eceef2;
+  --bg-hover: rgba(15, 23, 42, 0.042);
+
+  --border-hairline: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.20);
+
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+
+  --btn-primary-bg: #111827;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-hover: #1f2937;
+
+  --side-a: #9a6b39;
+  --side-a-soft: rgba(154, 107, 57, 0.10);
+  --side-b: #1f7a5a;
+  --side-b-soft: rgba(31, 122, 90, 0.10);
+
+  --accent-focus: #4b5563;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-track: #f8f9fb;
+  accent-color: #111827;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Standardized Surface & Control Primitives */
+.surface-app { background-color: var(--bg-app); }
+.surface-panel { background-color: var(--bg-panel); }
+.surface-editor { background-color: var(--bg-editor); }
+.surface-elevated { background-color: var(--bg-elevated); }
+.surface-subtle { background-color: var(--bg-subtle); }
+
+.border-hairline { border-color: var(--border-hairline); }
+.border-strong { border-color: var(--border-strong); }
+
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+
+/* Tactile Buttons with Micro-Motion */
+.btn-primary {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border: 1px solid transparent;
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease,
+    opacity 140ms ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--btn-primary-hover);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.975);
+}
+.btn-primary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--text-secondary);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+.btn-ghost:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.field-input {
+  background-color: var(--bg-editor);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.field-input:hover {
+  border-color: var(--border-strong);
+}
+.field-input:focus {
+  outline: none;
+  border-color: var(--text-secondary);
+  box-shadow: 0 0 0 2px rgba(161, 161, 170, 0.16);
+}
+
+.swatch-preserve {
+  forced-color-adjust: none;
+}
+
+/* ==========================================================================
+   Motion System — Fluid, restrained, respects prefers-reduced-motion
+   ========================================================================== */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawerRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rowStagger {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes subtleGlow {
+  0% { box-shadow: inset 2px 0 0 0 var(--text-primary); }
+  100% { box-shadow: inset 2px 0 0 0 transparent; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-view-enter {
+    animation: viewEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-drawer-up {
+    animation: drawerRise 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-row-in {
+    animation: rowStagger 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .linked-target-pulse {
+    animation: subtleGlow 900ms ease-out 1;
+  }
+  .shimmer-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.16),
+      transparent
+    );
+    animation: shimmerSweep 1.3s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-view-enter,
+  .animate-drawer-up,
+  .animate-row-in,
+  .linked-target-pulse {
+    animation: none;
+  }
+}
+
+.row-interactive {
+  transition:
+    background-color 140ms ease,
+    border-color 160ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.row-interactive:hover {
+  background-color: var(--bg-hover);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Accessible Scrollbar */
+.custom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .custom-scroll {
+    scrollbar-width: auto;
+  }
+  .custom-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .custom-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
+  .custom-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* Native <dialog> Top-Layer Entrance & Exit Animation (@starting-style) */
+dialog.app-dialog {
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  max-width: min(92vw, 44rem);
+  width: 100%;
+  margin: auto;
+  box-shadow: 0 28px 68px -16px rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.app-dialog {
+    transform: translateY(8px) scale(0.975);
+  }
+}
+
+dialog.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 86vh;
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.app-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.app-dialog[open] {
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    dialog.app-dialog[open] {
+      transform: translateY(8px) scale(0.975);
+    }
+  }
+}
+
+dialog.app-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.app-dialog::backdrop {
+  background: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.app-dialog[open]::backdrop {
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+@starting-style {
+  dialog.app-dialog[open]::backdrop {
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.app-dialog,
+  dialog.app-dialog::backdrop {
+    transition-duration: 90ms;
+  }
+}
+
+/* Restrained Monaco Gutter Markers (Calm desaturated tones) */
+.hl-gutter-blue { border-left: 2px solid rgba(147, 197, 253, 0.7) !important; margin-left: 3px; }
+.hl-gutter-emerald { border-left: 2px solid rgba(110, 231, 183, 0.7) !important; margin-left: 3px; }
+.hl-gutter-amber { border-left: 2px solid rgba(252, 211, 77, 0.7) !important; margin-left: 3px; }
+.hl-gutter-rose { border-left: 2px solid rgba(253, 164, 175, 0.75) !important; margin-left: 3px; }
+.hl-gutter-violet { border-left: 2px solid rgba(196, 181, 253, 0.7) !important; margin-left: 3px; }
+.hl-gutter-cyan { border-left: 2px solid rgba(103, 232, 249, 0.7) !important; margin-left: 3px; }
+.hl-gutter-orange { border-left: 2px solid rgba(253, 186, 116, 0.7) !important; margin-left: 3px; }
+.hl-gutter-lime { border-left: 2px solid rgba(190, 242, 100, 0.7) !important; margin-left: 3px; }
+
+/* Refined Granular Symbol Token Highlights (Calm, legible, zero neon clutter) */
+.sym-tok-method {
+  background: rgba(167, 139, 250, 0.13) !important;
+  border-bottom: 1.5px solid rgba(167, 139, 250, 0.65) !important;
+  border-radius: 3px;
+}
+.sym-tok-object {
+  background: rgba(125, 211, 252, 0.11) !important;
+  border-bottom: 1.5px solid rgba(125, 211, 252, 0.62) !important;
+  border-radius: 3px;
+}
+.sym-tok-variable {
+  background: rgba(110, 231, 183, 0.11) !important;
+  border-bottom: 1.5px dashed rgba(110, 231, 183, 0.62) !important;
+  border-radius: 3px;
+}
+
+.sym-tok-active {
+  background: rgba(244, 244, 245, 0.22) !important;
+  outline: 1px solid rgba(244, 244, 245, 0.75) !important;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.sym-line-focus {
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+:root[data-theme="light"] .sym-tok-active {
+  background: rgba(17, 24, 39, 0.12) !important;
+  outline: 1px solid rgba(17, 24, 39, 0.55) !important;
+}
+
+:root[data-theme="light"] .sym-line-focus {
+  background: rgba(15, 23, 42, 0.045) !important;
+}
+
+/* React Flow Standardized Controls */
+.react-flow__controls {
+  box-shadow: none !important;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.react-flow__controls button {
+  background: var(--bg-panel) !important;
+  color: var(--text-secondary) !important;
+  border-bottom: 1px solid var(--border-hairline) !important;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.react-flow__controls button:hover {
+  background: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Forced Colors Mode Accessibility Fallback */
+@media (forced-colors: active) {
+  .surface-panel,
+  .surface-elevated,
+  .btn-primary,
+  .btn-secondary {
+    border: 1px solid CanvasText;
+  }
+}
